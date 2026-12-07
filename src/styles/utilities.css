@@ -1,0 +1,41 @@
+/* Clases que sustituyen los style="..." en línea de la consola HTML original. */
+.row-between { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.row-between.top { align-items: flex-start; }
+.row-between.wrap { flex-wrap: wrap; }
+.row-gap { display: flex; gap: 10px; }
+.row-gap.wrap { flex-wrap: wrap; }
+.row-gap.top { align-items: flex-start; }
+.row-gap.end { align-items: flex-end; }
+.row-gap.big-gap { gap: 28px; }
+.row-gap > .input-box { flex: 1 1 180px; }
+.grow { flex: 1 1 240px; }
+.min0 { min-width: 0; }
+.center { text-align: center; }
+.two-col { display: grid; grid-template-columns: 1fr 1.2fr; gap: 10px; }
+.btn-auto { width: auto; }
+.btn-min { min-width: 120px; }
+.btn-sm { width: auto; min-height: 40px; padding: 8px 14px; font-size: 14px; }
+.amt-lg { font-size: 30px; }
+.amt-md { font-size: 26px; }
+.stats-card { display: flex; gap: 28px; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+.success-wrap { max-width: 660px; width: 100%; margin: 0 auto; }
+.pill-group { display: inline-flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.step-muted { color: var(--muted); font-weight: 500; }
+.benefit { margin-bottom: 8px; color: var(--ink); font-weight: 600; }
+.hint-bad { color: var(--bad); }
+.detail-grid { margin: 14px 0; display: grid; gap: 6px; font-size: 14px; }
+.client-detail { margin-top: 18px; border-top: 1px solid var(--line); padding-top: 16px; }
+.client-name { display: block; font-size: 17px; overflow-wrap: anywhere; }
+.stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; margin: 16px 0; }
+.stat { padding: 12px; }
+.stat b { font-size: 18px; }
+.section-split { margin-top: 18px; border-top: 1px solid var(--line); padding-top: 14px; }
+.coupon-sm { font-size: 13px; }
+.preview-title { font-size: 17px; }
+.preview-sub { margin: 6px 0 14px; }
+.qr-details { margin-top: 8px; font-size: 13px; color: var(--muted); }
+.mt-4 { margin-top: 4px; } .mt-8 { margin-top: 8px; } .mt-10 { margin-top: 10px; }
+.mt-12 { margin-top: 12px; } .mt-14 { margin-top: 14px; } .mt-18 { margin-top: 18px; }
+.mb-2 { margin-bottom: 2px; } .mb-16 { margin-bottom: 16px; }
+.input-box input[readonly] { color: var(--muted); }
+@media (max-width: 520px) { .two-col { grid-template-columns: 1fr; } }
