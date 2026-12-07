@@ -4,7 +4,7 @@ import { WS_RECONNECT_MS } from "../config/constants";
 
 // Conexión a /ws/tablero con reconexión automática. Los callbacks se leen desde una ref
 // para no reabrir el socket en cada render.
-export function useTableroSocket({ apiBase, token = "", onMessage, onOpen }) {
+export function useTableroSocket({ apiBase, onMessage, onOpen }) {
   const [connected, setConnected] = useState(false);
   const callbacks = useRef({ onMessage, onOpen });
 
@@ -20,7 +20,7 @@ export function useTableroSocket({ apiBase, token = "", onMessage, onOpen }) {
     const connect = () => {
       if (stopped) return;
       try {
-        ws = new WebSocket(buildWsUrl(apiBase, token));
+        ws = new WebSocket(buildWsUrl(apiBase));
       } catch {
         setConnected(false);
         timer = setTimeout(connect, WS_RECONNECT_MS);
@@ -59,7 +59,7 @@ export function useTableroSocket({ apiBase, token = "", onMessage, onOpen }) {
         }
       }
     };
-  }, [apiBase, token]);
+  }, [apiBase]);
 
   return { connected };
 }

@@ -6,9 +6,9 @@ import { InputBox } from "./Ui";
 
 // Solo se muestra si el backend respondió que /dev-console está habilitado.
 export function DevPanel() {
-  const { backend, dev, apiBase, changeApiBase, orders, auth } = useApp();
+  const { backend, dev, apiBase, changeApiBase, orders } = useApp();
   const [url, setUrl] = useState(apiBase);
-  if (!backend.devAllowed || !dev.open || !auth.isAdmin) return null;
+  if (!backend.devAllowed || !dev.open) return null;
   const pending = orders.ordenes.filter((o) => mapBackendState(o.estado).key === "PENDING").slice(0, 5);
 
   return (

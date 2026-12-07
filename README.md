@@ -37,6 +37,6 @@ src/
 
 ## Límites conocidos (el backend no se toca)
 
-- Sin autenticación: cualquiera con la URL puede usar el panel. Requiere cambio de backend.
+- Sin autenticación: cualquiera con la URL puede usar el panel. Requiere cambio de backend; el plan con JWT está en [docs/JWT.md](docs/JWT.md) (documentado, no implementado).
 - No existe listado de clientes: "Listado de clientes" se arma con los últimos 100 cobros.
 - El nombre de un cliente ya registrado no se puede cambiar desde cobro.

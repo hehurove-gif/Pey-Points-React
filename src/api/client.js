@@ -10,27 +10,19 @@ export class ApiError extends Error {
   }
 }
 
-// Los navegadores no permiten cabeceras en WebSocket: el token viaja en la query.
-export function buildWsUrl(baseUrl, token = "") {
-  const url = `${baseUrl.replace(/^http/i, "ws")}/ws/tablero`;
-  return token ? `${url}?token=${encodeURIComponent(token)}` : url;
+export function buildWsUrl(baseUrl) {
+  return `${baseUrl.replace(/^http/i, "ws")}/ws/tablero`;
 }
 
 // `onLog(label, payload)` alimenta el registro técnico del modo desarrollador.
-// `auth` = { getToken(), onUnauthorized() } (opcional): añade `Authorization: Bearer` y avisa de 401.
-export function createApi(baseUrl, onLog, auth = {}) {
-  const authHeaders = () => {
-    const t = auth.getToken?.();
-    return t ? { Authorization: `Bearer ${t}` } : {};
-  };
-
+export function createApi(baseUrl, onLog) {
   async function request(path, options = {}) {
     const method = options.method || "GET";
     let res;
     try {
       res = await fetch(`${baseUrl}${path}`, {
         ...options,
-        headers: { "Content-Type": "application/json", ...authHeaders(), ...(options.headers || {}) },
+        headers: { "Content-Type": "application/json", ...(options.headers || {}) },
       });
     } catch (err) {
       onLog?.(`${method} ${path} (sin conexión)`, String(err));
@@ -44,11 +36,7 @@ export function createApi(baseUrl, onLog, auth = {}) {
       data = { raw: text };
     }
     onLog?.(`${method} ${path} (${res.status})`, data);
-    if (!res.ok) {
-      // 401 en una ruta protegida = sesión vencida o inválida (el login maneja su propio 401).
-      if (res.status === 401 && !options.skipAuthRedirect) auth.onUnauthorized?.();
-      throw new ApiError(extractErrorDetail(data, res.status), res.status, data);
-    }
+    if (!res.ok) throw new ApiError(extractErrorDetail(data, res.status), res.status, data);
     return data;
   }
 
@@ -59,19 +47,6 @@ export function createApi(baseUrl, onLog, auth = {}) {
   return {
     baseUrl,
     health: () => request("/health"),
-    // Contrato propuesto (ver docs/backend-jwt): POST /api/auth/login -> { access_token, token_type, rol, expira_en }
-    login: (usuario, password) =>
-      request("/api/auth/login", { method: "POST", body: JSON.stringify({ usuario, password }), skipAuthRedirect: true }),
-    // ¿El backend exige sesión? 200 = abierto, 401 = requiere login. Otro error = no se sabe.
-    async authRequired() {
-      try {
-        await request("/api/negocio/config", { skipAuthRedirect: true });
-        return false;
-      } catch (err) {
-        if (err.status === 401) return true;
-        throw err;
-      }
-    },
     productos: () => request("/api/productos"),
     ordenes: (limit) => request(`/api/ordenes?limit=${limit}`),
     cobrar: (payload) => post("/api/ordenes/cobrar", payload),
@@ -86,7 +61,7 @@ export function createApi(baseUrl, onLog, auth = {}) {
     // /health no informa si la simulación está habilitada; /dev-console responde 403 si no lo está.
     async devAvailable() {
       try {
-        const res = await fetch(`${baseUrl}/dev-console`, { headers: authHeaders() });
+        const res = await fetch(`${baseUrl}/dev-console`);
         return res.ok;
       } catch {
         return false;
