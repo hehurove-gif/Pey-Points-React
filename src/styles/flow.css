@@ -1,0 +1,101 @@
+/* Transición Espera -> Éxito (crossfade 200ms con blur 2px) y Coreografía */
+.flow-stage {
+  position: relative;
+  transition: opacity 200ms var(--ease-out), filter 200ms var(--ease-out);
+}
+
+.flow-stage.blurring {
+  opacity: 0.45;
+  filter: blur(2px);
+}
+
+.success-check {
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  background: var(--ok);
+  display: grid;
+  place-items: center;
+  margin: 0 auto 12px;
+  box-shadow: 0 0 0 10px var(--ok-bg);
+  opacity: 1;
+  transform: scale(1);
+  transition: transform 200ms var(--ease-out), opacity 200ms var(--ease-out);
+}
+
+.success-check svg {
+  width: 34px;
+  height: 34px;
+  stroke: #fff;
+  fill: none;
+  stroke-width: 3.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.success-amount {
+  opacity: 1;
+  transform: translateY(0);
+  transition: transform 180ms var(--ease-out) 40ms, opacity 180ms var(--ease-out) 40ms;
+}
+
+.success-coupon {
+  opacity: 1;
+  transform: translateY(0);
+  transition: transform 200ms var(--ease-out) 90ms, opacity 200ms var(--ease-out) 90ms;
+}
+
+.success-meta {
+  opacity: 1;
+  transition: opacity 150ms var(--ease-out);
+}
+
+@starting-style {
+  .choreo-in .success-check {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  .choreo-in .success-amount {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  .choreo-in .success-coupon {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  .choreo-in .success-meta {
+    opacity: 0;
+  }
+}
+
+/* Salida simultánea y más corta */
+.choreo-exit .success-check,
+.choreo-exit .success-amount,
+.choreo-exit .success-coupon,
+.choreo-exit .success-meta {
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 140ms var(--ease-out) 0ms, transform 140ms var(--ease-out) 0ms;
+}
+
+.coupon-box {
+  border: 2px dashed var(--chart);
+  border-radius: 12px;
+  padding: 14px;
+  background: var(--mist);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 12px 0;
+  text-align: left;
+}
+
+.coupon-code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--brand);
+}

@@ -1,24 +1,34 @@
+/* Paleta Acero Báltico y tokens (extraído de dev_console.html) */
 :root {
-  --bg: #0b0f17;
-  --panel: #131a26;
-  --panel-alt: #192233;
-  --border: #26334d;
-  --text: #e6edf7;
-  --muted: #93a4bd;
-  --accent: #38bdf8;
-  --success: #22c55e;
-  --warn: #f59e0b;
-  --danger: #ef4444;
-  --radius: 10px;
+  /* Paleta Acero Báltico (tema claro) */
+  --bg: #F8F9FA;
+  --card: #FFFFFF;
+  --line: #E4E7EC;
+  --border-input: #7B8794; /* >= 3:1 sobre #FFFFFF */
+  --border-chip: #7B8794;  /* >= 3:1 sobre #FFFFFF */
+  --ink: #101828;
+  --muted: #58656E;        /* 6.0:1 sobre #FFFFFF */
+  --brand: #1E4D6B;        /* 9.02:1 con #FFFFFF */
+  --brand-hover: #174159;  /* Petróleo */
+  --chart: #3B7A9E;        /* Acero Glaciar */
+  --mist: #EEF2F5;         /* Bruma Nórdica */
+  --plat: #E1E5E8;         /* Platino */
+  --alabaster: #F1FAF9;
 
-  --surface-input: #0b101b;
-  --surface-header: #0e1420;
-  --surface-log: #070a10;
-  --border-soft: #1d283d;
+  /* Estados reales (todos AA verificados) */
+  --ok: #155D45;
+  --ok-bg: #E6F2ED;        /* 6.81:1 */
+  --wait: #895F17;
+  --wait-bg: #FBF0D9;      /* 5.00:1 */
+  --bad: #9D2733;          /* 7.58:1 sobre #FFFFFF */
+  --bad-bg: #F9E6E8;       /* 6.32:1 */
 
-  --btn-primary-bg: #0284c7;
-  --btn-success-bg: #15803d;
-  --btn-warn-bg: #b45309;
+  /* Curvas de movimiento */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 
-  --mono: ui-monospace, SFMono-Regular, Consolas, monospace;
+  /* Layout */
+  --sidebar-w: 244px;
+  --tabbar-h: 76px;
 }
