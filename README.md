@@ -21,11 +21,22 @@ como artefacto: súbelo tal cual a Hostinger.
 
 ```
 src/
-├── config/params.js     # parámetros: URL base, presets de lealtad, catálogos de estados y clientes semilla
-├── api/client.js        # apiFetch y URL del WebSocket
-├── hooks/               # lógica: WebSocket, órdenes, cliente, catálogo, config del negocio
-├── components/          # piezas de la página (una por bloque de la consola)
-├── styles/              # variables, base y componentes (antes un <style> de 150 líneas)
-├── App.jsx              # ensamblado
+├── config/        # constants.js (reglas del backend), hosts.js y params.js (URL del API)
+├── api/client.js  # cliente REST con el contrato real + URL del WebSocket
+├── utils/         # format, input (sanitizadores), normalize (adaptadores), loyalty (+ pruebas)
+├── hooks/         # useCharge (flujo de cobro), useOrders, useCoupons, useNegocio, WebSocket...
+├── context/       # AppContext: estado compartido
+├── components/    # Nav, Toasts, OrderModal, DevPanel, Ui, Icons, PageHeader
+├── screens/       # Cobrar, Pagos en vivo, Clientes, Lealtad
+├── styles/        # variables, base, layout, components, flow, lists, overlays, utilities, responsive
+├── App.jsx
 └── main.jsx
 ```
+
+`npm test` corre las pruebas de validación y adaptadores (`node --test`).
+
+## Límites conocidos (el backend no se toca)
+
+- Sin autenticación: cualquiera con la URL puede usar el panel. Requiere cambio de backend.
+- No existe listado de clientes: "Listado de clientes" se arma con los últimos 100 cobros.
+- El nombre de un cliente ya registrado no se puede cambiar desde cobro.
