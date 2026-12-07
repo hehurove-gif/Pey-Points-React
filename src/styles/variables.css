@@ -1,0 +1,24 @@
+:root {
+  --bg: #0b0f17;
+  --panel: #131a26;
+  --panel-alt: #192233;
+  --border: #26334d;
+  --text: #e6edf7;
+  --muted: #93a4bd;
+  --accent: #38bdf8;
+  --success: #22c55e;
+  --warn: #f59e0b;
+  --danger: #ef4444;
+  --radius: 10px;
+
+  --surface-input: #0b101b;
+  --surface-header: #0e1420;
+  --surface-log: #070a10;
+  --border-soft: #1d283d;
+
+  --btn-primary-bg: #0284c7;
+  --btn-success-bg: #15803d;
+  --btn-warn-bg: #b45309;
+
+  --mono: ui-monospace, SFMono-Regular, Consolas, monospace;
+}
