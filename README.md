@@ -14,6 +14,9 @@ npm run build            # genera dist/ (estático, listo para Hostinger)
 
 El origen donde publiques el front debe estar en `CORS_ORIGINS` del backend.
 
+Cada push a `main` ejecuta el build en GitHub Actions (`.github/workflows/build.yml`) y deja `dist/`
+como artefacto: súbelo tal cual a Hostinger.
+
 ## Estructura
 
 ```
