@@ -1,27 +1,38 @@
 /* Paleta Acero Báltico y tokens (extraído de dev_console.html) */
 :root {
-  /* Paleta Acero Báltico (tema claro) */
-  --bg: #F8F9FA;
-  --card: #FFFFFF;
-  --line: #E4E7EC;
-  --border-input: #7B8794; /* >= 3:1 sobre #FFFFFF */
-  --border-chip: #7B8794;  /* >= 3:1 sobre #FFFFFF */
-  --ink: #101828;
-  --muted: #58656E;        /* 6.0:1 sobre #FFFFFF */
-  --brand: #1E4D6B;        /* 9.02:1 con #FFFFFF */
-  --brand-hover: #174159;  /* Petróleo */
-  --chart: #3B7A9E;        /* Acero Glaciar */
-  --mist: #EEF2F5;         /* Bruma Nórdica */
-  --plat: #E1E5E8;         /* Platino */
-  --alabaster: #F1FAF9;
+  color-scheme: dark;
 
-  /* Estados reales (todos AA verificados) */
-  --ok: #155D45;
-  --ok-bg: #E6F2ED;        /* 6.81:1 */
-  --wait: #895F17;
-  --wait-bg: #FBF0D9;      /* 5.00:1 */
-  --bad: #9D2733;          /* 7.58:1 sobre #FFFFFF */
-  --bad-bg: #F9E6E8;       /* 6.32:1 */
+  /* Paleta Vice City Sunset (modo oscuro) */
+  --bg: #0F0B1A;           /* bg-base */
+  --card: #18122B;         /* bg-surface */
+  --mist: #231A3D;         /* bg-elevated · Morado Noche Profundo */
+  --plat: #342A55;         /* pistas de interruptores y bordes de estado inactivo */
+  --alabaster: #231A3D;
+  --line: rgba(255, 220, 168, 0.11); /* border-subtle */
+  --border-input: #8F85A8; /* 5.25:1 sobre bg-surface (WCAG 1.4.11 pide 3:1) */
+  --border-chip: #8F85A8;
+  --ink: #FAF7F2;          /* text-primary · 16.9:1 sobre bg-surface */
+  --muted: #B5ABCC;        /* text-secondary · 8.3:1 */
+  --muted-2: #A399BD;      /* text-muted · 6.1:1 sobre bg-elevated */
+  --brand: #FFBE3B;        /* accent-gold */
+  --brand-hover: #FFCE66;
+  --on-brand: #0F0B1A;     /* accent-gold-ink · 11.7:1 sobre el dorado */
+  --sunset: #FF5B91;       /* accent-sunset */
+  --chart: #FFBE3B;
+
+  /* Estados (AA sobre bg-surface y bg-elevated) */
+  --ok: #4ADE9A;
+  --ok-bg: rgba(74, 222, 154, 0.12);
+  --ok-line: rgba(74, 222, 154, 0.35);
+  --wait: #FFBE3B;
+  --wait-bg: rgba(255, 190, 59, 0.12);
+  --wait-line: rgba(255, 190, 59, 0.35);
+  --bad: #FF7DA6;          /* sunset aclarado: 6.8:1 sobre bg-elevated */
+  --bad-bg: rgba(255, 91, 145, 0.14);
+  --bad-line: rgba(255, 91, 145, 0.45);
+  --focus-ring: rgba(255, 190, 59, 0.28);
+  --shadow-color: rgba(0, 0, 0, 0.55);
+  --scrim: rgba(8, 5, 16, 0.65);
 
   /* Curvas de movimiento */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);

@@ -88,12 +88,12 @@
 
 .input-box:focus-within {
   border-color: var(--brand);
-  box-shadow: 0 0 0 3px rgba(30, 77, 107, 0.16);
+  box-shadow: 0 0 0 3px var(--focus-ring);
 }
 
 .input-box.invalid {
   border-color: var(--bad);
-  box-shadow: 0 0 0 3px rgba(157, 39, 51, 0.14);
+  box-shadow: 0 0 0 3px rgba(255, 91, 145, 0.25);
 }
 
 .input-box input, .input-box select {
@@ -148,11 +148,12 @@
 .chip.on {
   background: var(--brand);
   border-color: var(--brand);
-  color: #fff;
+  color: var(--on-brand);
 }
 
 .chip.on em {
-  color: #DDE8EF;
+  color: var(--on-brand);
+  opacity: 0.8;
 }
 
 /* Selector segmentado (>= 44px y borde #7B8794) */
@@ -181,7 +182,7 @@
 
 .seg button.on {
   background: var(--brand);
-  color: #fff;
+  color: var(--on-brand);
 }
 
 /* Botones principales */
@@ -209,8 +210,8 @@
   cursor: not-allowed;
 }
 
-.b-brand { background: var(--brand); color: #fff; }
-.b-ok { background: var(--ok); color: #fff; }
+.b-brand { background: var(--brand); color: var(--on-brand); }
+.b-ok { background: var(--ok); color: var(--on-brand); }
 .b-bad { background: var(--card); color: var(--bad); border-color: var(--bad); }
 .b-line { background: var(--card); color: var(--brand); border-color: var(--brand); }
 .b-neutral { background: var(--card); color: var(--ink); border-color: var(--border-input); }
@@ -228,7 +229,7 @@
 /* Banner ahorro 4.06% */
 .save-banner {
   background: var(--ok-bg);
-  border: 1px solid #B7DACB;
+  border: 1px solid var(--ok-line);
   color: var(--ok);
   border-radius: 12px;
   padding: 11px 14px;
@@ -303,13 +304,13 @@
 .stamp.f {
   background: var(--brand);
   border: 2px solid var(--brand);
-  color: #fff;
+  color: var(--on-brand);
 }
 
 .stamp.g {
   background: var(--ok);
   border: 2px solid var(--ok);
-  color: #fff;
+  color: var(--on-brand);
   box-shadow: 0 0 0 3px var(--ok-bg);
 }
 
@@ -344,7 +345,7 @@
 .step-row.done .step-num {
   background: var(--ok);
   border-color: var(--ok);
-  color: #fff;
+  color: var(--on-brand);
 }
 
 .step-row.active .step-num {

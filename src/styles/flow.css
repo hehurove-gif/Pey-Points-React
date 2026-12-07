@@ -26,7 +26,7 @@
 .success-check svg {
   width: 34px;
   height: 34px;
-  stroke: #fff;
+  stroke: var(--on-brand);
   fill: none;
   stroke-width: 3.2;
   stroke-linecap: round;

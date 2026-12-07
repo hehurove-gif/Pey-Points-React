@@ -8,7 +8,7 @@
   border: 1px dashed var(--border-input);
   border-radius: 14px;
   padding: 16px;
-  background: #F4F6F8;
+  background: var(--mist);
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -76,9 +76,9 @@
     bottom: 0;
     height: calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0px));
     padding: 8px 6px env(safe-area-inset-bottom, 0px);
-    background: rgba(255, 255, 255, 0.84);
-    backdrop-filter: blur(20px) saturate(180%);
-    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    background: rgba(24, 18, 43, 0.86);
+    backdrop-filter: blur(20px) saturate(140%);
+    -webkit-backdrop-filter: blur(20px) saturate(140%);
     border-top: 1px solid var(--line);
     z-index: 40;
   }

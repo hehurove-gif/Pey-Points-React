@@ -63,7 +63,7 @@
 .skel {
   height: 58px;
   border-radius: 10px;
-  background: linear-gradient(90deg, var(--mist) 25%, #E5EAEF 50%, var(--mist) 75%);
+  background: linear-gradient(90deg, var(--mist) 25%, var(--plat) 50%, var(--mist) 75%);
   background-size: 200% 100%;
   animation: skel-shimmer 1.2s linear infinite;
   margin-bottom: 10px;
@@ -106,6 +106,6 @@
   margin-bottom: 14px;
 }
 
-.alert-box.bad { background: var(--bad-bg); color: var(--bad); border: 1px solid #E7BFC3; }
-.alert-box.wait { background: var(--wait-bg); color: var(--wait); border: 1px solid #E9D09B; }
-.alert-box.ok { background: var(--ok-bg); color: var(--ok); border: 1px solid #B7DACB; }
+.alert-box.bad { background: var(--bad-bg); color: var(--bad); border: 1px solid var(--bad-line); }
+.alert-box.wait { background: var(--wait-bg); color: var(--wait); border: 1px solid var(--wait-line); }
+.alert-box.ok { background: var(--ok-bg); color: var(--ok); border: 1px solid var(--ok-line); }

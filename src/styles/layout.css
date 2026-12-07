@@ -32,7 +32,7 @@ aside {
   height: 32px;
   border-radius: 9px;
   background: var(--brand);
-  color: #fff;
+  color: var(--on-brand);
   display: grid;
   place-items: center;
   font-weight: 700;
@@ -124,7 +124,7 @@ nav {
   width: 14px;
   height: 14px;
   border-radius: 50%;
-  background: #fff;
+  background: var(--ink);
   transition: transform 180ms var(--ease-out);
 }
 
@@ -133,6 +133,7 @@ nav {
 }
 
 .dev-toggle-btn[aria-pressed="true"] .switch-pill::after {
+  background: var(--on-brand);
   transform: translateX(14px);
 }
 

@@ -16,7 +16,7 @@
   background: var(--card);
   border: 1px solid var(--line);
   border-radius: 16px;
-  box-shadow: 0 10px 30px rgba(16, 24, 40, 0.14);
+  box-shadow: 0 10px 30px var(--shadow-color);
   padding: 12px 14px;
   display: flex;
   gap: 12px;
@@ -49,7 +49,7 @@
   height: 30px;
   border-radius: 50%;
   background: var(--ok);
-  color: #fff;
+  color: var(--on-brand);
   display: grid;
   place-items: center;
   flex-shrink: 0;
@@ -89,7 +89,7 @@
 .drawer-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(16, 24, 40, 0.35);
+  background: var(--scrim);
   z-index: 50;
   display: grid;
   place-items: center;
@@ -110,7 +110,7 @@
   max-height: 88dvh;
   overflow: auto;
   padding: 22px;
-  box-shadow: 0 20px 50px rgba(16, 24, 40, 0.22);
+  box-shadow: 0 20px 50px var(--shadow-color);
   transform: scale(1);
   opacity: 1;
   transition: transform 220ms var(--ease-out), opacity 200ms var(--ease-out);
@@ -121,4 +121,14 @@
     opacity: 0;
     transform: scale(0.96);
   }
+}
+
+.toast-ck svg {
+  width: 18px;
+  height: 18px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
