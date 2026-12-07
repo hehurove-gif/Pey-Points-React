@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { createApi } from "../api/client";
 import { DEV_LOG_MAX } from "../config/constants";
-import { resolveApiBase, storeApiBase } from "../config/params";
+import { storeApiBase } from "../config/params";
 import { useAnnouncer } from "../hooks/useAnnouncer";
 import { useBackendInfo } from "../hooks/useBackendInfo";
 import { useCharge } from "../hooks/useCharge";
@@ -23,9 +23,9 @@ export function useApp() {
 }
 
 // Reúne el estado compartido que en el HTML original vivía en el objeto global `state`.
-export function AppProvider({ children }) {
-  const [apiBase, setApiBase] = useState(resolveApiBase);
-  const [tab, setTab] = useState("cobrar");
+export function AppProvider({ children, apiBase, setApiBase, auth }) {
+  const [tab, setTabRaw] = useState("cobrar");
+  const setTab = useCallback((t) => setTabRaw(t === "lealtad" && !auth.isAdmin ? "cobrar" : t), [auth.isAdmin]);
   const [devOpen, setDevOpen] = useState(false);
   const [devLogs, setDevLogs] = useState([]);
   const [selectedRef, setSelectedRef] = useState(null);
@@ -36,7 +36,16 @@ export function AppProvider({ children }) {
     setDevLogs((prev) => [entry, ...prev].slice(0, DEV_LOG_MAX));
   }, []);
 
-  const api = useMemo(() => createApi(apiBase, pushLog), [apiBase, pushLog]);
+  const authRef = useRef(auth);
+  authRef.current = auth;
+  const api = useMemo(
+    () =>
+      createApi(apiBase, pushLog, {
+        getToken: () => authRef.current.token,
+        onUnauthorized: () => authRef.current.expire(),
+      }),
+    [apiBase, pushLog],
+  );
   const toasts = useToasts();
   const announcer = useAnnouncer();
   const backend = useBackendInfo(api);
@@ -97,6 +106,7 @@ export function AppProvider({ children }) {
 
   const { connected } = useTableroSocket({
     apiBase,
+    token: auth.token,
     onMessage: onSocketMessage,
     // Al (re)conectar se recupera lo que pudo perderse mientras el socket estaba caído.
     onOpen: () => {
@@ -111,7 +121,7 @@ export function AppProvider({ children }) {
     if (!clean) return;
     storeApiBase(clean);
     setApiBase(clean);
-  }, []);
+  }, [setApiBase]);
 
   const simulatePayment = useCallback(
     async (numRef) => {
@@ -128,8 +138,8 @@ export function AppProvider({ children }) {
   );
 
   useEffect(() => {
-    if (!backend.devAllowed) setDevOpen(false);
-  }, [backend.devAllowed]);
+    if (!backend.devAllowed || !auth.isAdmin) setDevOpen(false);
+  }, [backend.devAllowed, auth.isAdmin]);
 
   const selectedOrder = orders.ordenes.find((o) => o.num_ref === selectedRef) || null;
   const selectedRefStable = useRef(selectedRef);
@@ -139,6 +149,7 @@ export function AppProvider({ children }) {
     api,
     apiBase,
     changeApiBase,
+    auth,
     tab,
     setTab,
     connected,

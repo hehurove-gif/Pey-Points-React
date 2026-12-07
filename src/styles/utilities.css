@@ -39,3 +39,15 @@
 .mb-2 { margin-bottom: 2px; } .mb-16 { margin-bottom: 16px; }
 .input-box input[readonly] { color: var(--muted); }
 @media (max-width: 520px) { .two-col { grid-template-columns: 1fr; } }
+
+/* Login y sesión */
+.login-wrap { min-height: 100dvh; display: grid; place-items: center; padding: 20px; }
+.login-card { width: min(420px, 100%); }
+.login-logo { padding: 0 0 14px; }
+.login-title { font-size: 22px; margin-bottom: 4px; }
+.login-api { overflow-wrap: anywhere; }
+.session-box { border-top: 1px solid var(--line); padding-top: 12px; margin-top: 12px; display: flex; flex-direction: column; gap: 8px; }
+.session-user { font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
+.session-user b { color: var(--ink); display: block; font-size: 14px; }
+.session-btn { min-height: 40px; border: 1px solid var(--border-input); border-radius: 10px; color: var(--ink); font-weight: 600; font-size: 14px; }
+.session-btn:hover { background: var(--mist); }
