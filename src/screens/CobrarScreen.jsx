@@ -1,8 +1,15 @@
 import { useEffect } from "react";
-import { MAX_CONCEPT_LEN, PHONE_DIGITS } from "../config/constants";
+import {
+  AMOUNT_DECIMALS,
+  AMOUNT_INT_DIGITS,
+  MAX_AMOUNT_MXN,
+  MAX_CONCEPT_LEN,
+  PHONE_DIGITS,
+} from "../config/constants";
 import { useApp } from "../context/AppContext";
 import { useCountdown } from "../hooks/useCountdown";
 import { Icons } from "../components/Icons";
+import { MoneyInput } from "../components/MoneyInput";
 import { ConnectionPill, PageHeader } from "../components/PageHeader";
 import { Alert, Avatar, Badge, InputBox, QRBox, Stamps } from "../components/Ui";
 import {
@@ -12,7 +19,6 @@ import {
   formatMXNShort,
   formatPhone,
   formatTime,
-  groupThousands,
   pluralWord,
 } from "../utils/format";
 
@@ -129,20 +135,20 @@ function ChargeForm() {
               <label className="lbl" htmlFor="inpMonto">Monto (MXN)</label>
               <InputBox invalid={!!c.amountError}>
                 <span>$</span>
-                <input
+                <MoneyInput
                   id="inpMonto"
-                  type="text"
-                  inputMode="decimal"
-                  autoComplete="off"
                   placeholder="0.00"
                   value={c.monto}
+                  maxInt={AMOUNT_INT_DIGITS}
+                  decimals={AMOUNT_DECIMALS}
+                  autoFocus
                   aria-invalid={!!c.amountError}
                   aria-describedby="montoHint"
-                  onChange={(e) => c.setMonto(e.target.value)}
+                  onChange={c.setMonto}
                 />
               </InputBox>
               <div id="montoHint" className={`hint${c.amountError ? " hint-bad" : ""}`}>
-                {c.amountError || (c.monto ? `$${groupThousands(c.monto)} MXN` : "Hasta 6 dígitos y 2 decimales")}
+                {c.amountError || `Máximo ${formatMXN(MAX_AMOUNT_MXN)}`}
               </div>
             </div>
             <div>

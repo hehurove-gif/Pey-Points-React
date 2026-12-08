@@ -3,6 +3,8 @@ import { LOYALTY_LIMITS, MAX_PREMIO_LEN, MODE_META } from "../config/constants";
 import { useApp } from "../context/AppContext";
 import { PageHeader } from "../components/PageHeader";
 import { Alert, InputBox, Stamps } from "../components/Ui";
+import { MoneyInput } from "../components/MoneyInput";
+import { formatMXNShort } from "../utils/format";
 import { sanitizeDecimal, sanitizeInteger, sanitizePremio } from "../utils/input";
 import { configToForm, formToRegla, validateLoyaltyForm } from "../utils/loyalty";
 
@@ -128,9 +130,9 @@ export function LealtadScreen() {
             </Field>
           )}
           {form.modo === "SPEND_GOAL" && (
-            <Field id="cfgMeta" label="Meta de gasto acumulado (MXN)" error={errors.meta_mxn} hint={`Entre ${lim.meta_mxn.min} y ${lim.meta_mxn.max}`}>
-              <input id="cfgMeta" type="text" inputMode="numeric" value={form.meta_mxn}
-                onChange={(e) => set("meta_mxn", sanitizeInteger(e.target.value, 6))} />
+            <Field id="cfgMeta" label="Meta de gasto acumulado (MXN)" error={errors.meta_mxn} hint={`Entre ${formatMXNShort(lim.meta_mxn.min)} y ${formatMXNShort(lim.meta_mxn.max)}`}>
+              <MoneyInput id="cfgMeta" value={form.meta_mxn} maxInt={6} decimals={0}
+                onChange={(v) => set("meta_mxn", v)} />
             </Field>
           )}
           {form.modo === "MEMBERSHIP" && (
