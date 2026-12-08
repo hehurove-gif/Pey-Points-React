@@ -68,6 +68,7 @@
   }
   .tabbar {
     display: flex;
+    flex-direction: row; /* la regla global de <nav> las apilaba en columna */
     justify-content: space-around;
     align-items: flex-start;
     position: fixed;
