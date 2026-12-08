@@ -1,4 +1,5 @@
-import { useRef } from "react";
+import NumberFlow from "@number-flow/react";
+import { useRef, useState } from "react";
 import { ORDER_FILTERS } from "../config/constants";
 import { useApp } from "../context/AppContext";
 import { useFlip } from "../hooks/useFlip";
@@ -7,7 +8,15 @@ import { PageHeader } from "../components/PageHeader";
 import { Alert, Avatar, Badge } from "../components/Ui";
 import { formatMXN, formatPhone, pluralKey, pluralWord } from "../utils/format";
 import { mapBackendState } from "../utils/normalize";
-import { useState } from "react";
+
+// Corto a propósito: se ve varias veces al día y es un dato que se está leyendo.
+const FLOW_TIMING = { duration: 280, easing: "cubic-bezier(0.23, 1, 0.32, 1)" };
+const MONEY = { minimumFractionDigits: 2, maximumFractionDigits: 2 };
+
+function Total({ value, ready, ...props }) {
+  if (!ready) return "—";
+  return <NumberFlow locales="es-MX" value={value} transformTiming={FLOW_TIMING} spinTiming={FLOW_TIMING} {...props} />;
+}
 
 export function VivoScreen() {
   const { orders, connected, openOrder, setTab } = useApp();
@@ -101,11 +110,15 @@ export function VivoScreen() {
       <section className="card stats-card">
         <div className="row-gap wrap big-gap">
           <div>
-            <div className="amt amt-md">{approved.length}</div>
+            <div className="amt amt-md">
+              <Total value={approved.length} ready={!orders.loading} />
+            </div>
             <div className="hint">{pluralKey(approved.length) === "one" ? "cobro aprobado" : "cobros aprobados"}</div>
           </div>
           <div>
-            <div className="amt amt-md">{formatMXN(approvedTotal)}</div>
+            <div className="amt amt-md">
+              <Total value={approvedTotal} ready={!orders.loading} format={MONEY} prefix="$" suffix=" MXN" />
+            </div>
             <div className="hint">total cobrado en la lista</div>
           </div>
         </div>

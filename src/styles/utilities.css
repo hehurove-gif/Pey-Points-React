@@ -17,6 +17,7 @@
 .btn-sm { width: auto; min-height: 40px; padding: 8px 14px; font-size: 14px; }
 .amt-lg { font-size: 30px; }
 .amt-md { font-size: 26px; }
+.stats-card .amt { font-variant-numeric: tabular-nums; }
 .stats-card { display: flex; gap: 28px; flex-wrap: wrap; align-items: center; justify-content: space-between; }
 .success-wrap { max-width: 660px; width: 100%; margin: 0 auto; }
 .pill-group { display: inline-flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }

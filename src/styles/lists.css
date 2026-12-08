@@ -104,6 +104,11 @@
   gap: 10px;
   flex-wrap: wrap;
   margin-bottom: 14px;
+  transition: opacity 150ms var(--ease-out);
+}
+
+@starting-style {
+  .alert-box { opacity: 0; }
 }
 
 .alert-box.bad { background: var(--bad-bg); color: var(--bad); border: 1px solid var(--bad-line); }

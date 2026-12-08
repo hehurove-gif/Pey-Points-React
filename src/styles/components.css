@@ -49,6 +49,7 @@
   font-weight: 600;
   white-space: nowrap;
   flex-shrink: 0;
+  transition: background-color 200ms ease, color 200ms ease;
 }
 
 .badge::before {
@@ -299,6 +300,7 @@
   color: var(--muted);
   background: var(--card);
   flex-shrink: 0;
+  transition: background-color 200ms ease, border-color 200ms ease, color 200ms ease;
 }
 
 .stamp.f {
@@ -413,7 +415,7 @@
 .loyalty-card { margin-top: 18px; border-top: 1px solid var(--line); padding-top: 16px; }
 .loyalty-balance { display: block; font-size: 34px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .goal-track { height: 12px; margin-top: 8px; border-radius: 99px; background: var(--plat); overflow: hidden; }
-.goal-fill { height: 100%; background: var(--brand); transform-origin: left; transition: transform 600ms var(--ease-out); }
+.goal-fill { height: 100%; background: var(--brand); transform-origin: left; transition: transform 300ms var(--ease-in-out); }
 
 /* Auditoría: semáforo y visor JSON */
 .signal { display: flex; gap: 12px; align-items: flex-start; margin: 14px 0 8px; padding: 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--mist); }
