@@ -2,6 +2,7 @@
 // y el formulario de la pantalla "Programa de lealtad".
 // La UI original enviaba campos planos (meta_visitas, ...) que el PUT real no acepta.
 import { LOYALTY_DEFAULTS, LOYALTY_LIMITS, MAX_PREMIO_LEN } from "../config/constants.js";
+import { hasContent } from "./input.js";
 
 const round = (n, d) => Math.round(n * 10 ** d) / 10 ** d;
 
@@ -79,5 +80,7 @@ export function validateLoyaltyForm(form) {
 
 function premioError(premio) {
   const len = String(premio ?? "").trim().length;
-  return len >= 1 && len <= MAX_PREMIO_LEN ? "" : `Describe el premio (1 a ${MAX_PREMIO_LEN} caracteres).`;
+  return len >= 1 && len <= MAX_PREMIO_LEN && hasContent(premio)
+    ? ""
+    : `Describe el premio (1 a ${MAX_PREMIO_LEN} caracteres).`;
 }

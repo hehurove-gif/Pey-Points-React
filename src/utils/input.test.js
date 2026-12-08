@@ -7,9 +7,15 @@ import {
   sanitizeName,
   sanitizePhone,
   validateAmount,
+  validateApiUrl,
+  validateCommission,
   validateConcept,
+  validateCouponCode,
+  validateName,
   validatePhone,
+  validatePhoneLength,
 } from "./input.js";
+import { validateLoyaltyForm } from "./loyalty.js";
 
 test("monto: rechaza + y otros símbolos (caso '++67')", () => {
   assert.equal(sanitizeAmount("++67"), "67");
@@ -82,4 +88,63 @@ test("concepto: entre 1 y 40 caracteres", () => {
   assert.equal(validateConcept("Latte Sin Culpa"), "");
   assert.match(validateConcept("   "), /entre 1 y 40/);
   assert.match(validateConcept("x".repeat(41)), /entre 1 y 40/);
+});
+
+test("teléfono para cobrar: rechaza números imposibles", () => {
+  for (const n of ["0000000000", "1234567890", "9999999999", "0551234567"]) {
+    assert.match(validatePhone(n), /no es un celular real/, n);
+  }
+  for (const n of ["7221234567", "5512345678", "2221112233"]) assert.equal(validatePhone(n), "", n);
+});
+
+test("teléfono para buscar: solo exige 10 dígitos", () => {
+  assert.equal(validatePhoneLength("0000000000"), "");
+  assert.match(validatePhoneLength("722123456"), /10 dígitos/);
+});
+
+test("concepto y premio: no bastan solo símbolos", () => {
+  assert.match(validateConcept("..."), /letras o números/);
+  assert.equal(validateConcept("2x1"), "");
+  assert.equal(validateConcept("Café ☕"), "");
+  const form = { modo: "VISITS", visitas_meta: "5", premio: "---" };
+  assert.match(validateLoyaltyForm(form).premio, /Describe el premio/);
+});
+
+test("nombre: opcional, pero con al menos 2 letras si se escribe", () => {
+  assert.equal(validateName(""), "");
+  assert.equal(validateName("   "), "");
+  assert.equal(validateName("Al"), "");
+  assert.equal(validateName("Íñigo"), "");
+  assert.match(validateName("A"), /2 letras/);
+  assert.match(validateName(".-'"), /2 letras/);
+});
+
+test("cupón: solo el formato que genera el backend", () => {
+  assert.equal(validateCouponCode("WIN-1A2B3C4D"), "");
+  assert.equal(validateCouponCode("SPEND-0F9E8D7C"), "");
+  assert.match(validateCouponCode(""), /Escribe/);
+  for (const c of ["WIN", "WIN-", "WIN-123", "WIN-1A2B3C4DE", "WIN-ZZZZZZZZ", "GIFT-1A2B3C4D", "WIN1A2B3C4D"]) {
+    assert.match(validateCouponCode(c), /no está completo/, c);
+  }
+});
+
+test("URL del API: http(s) completa, sin extras y sin mezclar contenido", () => {
+  assert.equal(validateApiUrl("http://localhost:8000"), "");
+  assert.equal(validateApiUrl("https://api-hackathon.atomsdemo.com", "https:"), "");
+  assert.equal(validateApiUrl("http://localhost:8000", "https:"), "");
+  for (const u of ["", "abc", "localhost:8000", "javascript:alert(1)", "ftp://x.com"]) {
+    assert.notEqual(validateApiUrl(u), "", u);
+  }
+  assert.match(validateApiUrl("https://user:pw@x.com"), /usuario/);
+  assert.match(validateApiUrl("https://x.com/?a=1"), /usuario/);
+  assert.match(validateApiUrl("http://x.com", "https:"), /https/);
+});
+
+test("comisión de terminal: entre 0 y 15 %", () => {
+  assert.equal(validateCommission("0"), "");
+  assert.equal(validateCommission("3.5"), "");
+  assert.equal(validateCommission("15"), "");
+  assert.match(validateCommission("15.01"), /entre 0 y 15/);
+  assert.match(validateCommission("99"), /entre 0 y 15/);
+  assert.match(validateCommission(""), /entre 0 y 15/);
 });

@@ -93,13 +93,66 @@ export function validateAmount(str) {
   return "";
 }
 
-export function validatePhone(digits) {
+// Al menos una letra o número: "..." o "---" no describen nada.
+export function hasContent(str) {
+  return /[\p{L}\p{N}]/u.test(String(str ?? ""));
+}
+
+// Para consultar un expediente basta la longitud (puede haber registros antiguos).
+export function validatePhoneLength(digits) {
   return String(digits ?? "").length === PHONE_DIGITS ? "" : "Ingresa un celular válido de 10 dígitos.";
+}
+
+// Para cobrar: además, ningún número mexicano empieza con 0 o 1 ni repite el mismo dígito.
+export function validatePhone(digits) {
+  const d = String(digits ?? "");
+  const error = validatePhoneLength(d);
+  if (error) return error;
+  return /^[01]/.test(d) || /^(\d)\1{9}$/.test(d) ? "Ese número no es un celular real. Revísalo con el cliente." : "";
+}
+
+// Opcional; si se escribe, al menos 2 letras.
+export function validateName(str) {
+  const name = String(str ?? "").trim();
+  if (!name) return "";
+  return (name.match(/\p{L}/gu) || []).length >= 2 ? "" : "Escribe un nombre de al menos 2 letras o deja el campo vacío.";
+}
+
+// Formato que genera el backend (loyalty_engine): WIN- o SPEND- + 8 caracteres hexadecimales.
+export function validateCouponCode(code) {
+  if (!code) return "Escribe el código del cupón.";
+  return /^(WIN|SPEND)-[0-9A-F]{8}$/.test(code)
+    ? ""
+    : "El código no está completo. Debe verse como WIN-1A2B3C4D o SPEND-1A2B3C4D.";
+}
+
+export function validateApiUrl(raw, pageProtocol = "http:") {
+  let url;
+  try {
+    url = new URL(String(raw ?? "").trim());
+  } catch {
+    return "Escribe una URL completa, por ejemplo http://localhost:8000";
+  }
+  if (url.protocol !== "http:" && url.protocol !== "https:") return "La URL debe empezar con http:// o https://";
+  if (url.username || url.password || url.search || url.hash) return "La URL no debe llevar usuario, ? ni #.";
+  const local = ["localhost", "127.0.0.1"].includes(url.hostname);
+  if (pageProtocol === "https:" && url.protocol === "http:" && !local) {
+    return "Esta página usa https: el API también debe usar https.";
+  }
+  return "";
+}
+
+export const MAX_COMMISSION_PCT = 15;
+
+export function validateCommission(str) {
+  const n = parseAmount(str);
+  return Number.isFinite(n) && n >= 0 && n <= MAX_COMMISSION_PCT
+    ? ""
+    : `La comisión debe estar entre 0 y ${MAX_COMMISSION_PCT} %.`;
 }
 
 export function validateConcept(str) {
   const len = String(str ?? "").trim().length;
-  return len >= 1 && len <= MAX_CONCEPT_LEN
-    ? ""
-    : `El concepto debe tener entre 1 y ${MAX_CONCEPT_LEN} caracteres.`;
+  if (len < 1 || len > MAX_CONCEPT_LEN) return `El concepto debe tener entre 1 y ${MAX_CONCEPT_LEN} caracteres.`;
+  return hasContent(str) ? "" : "El concepto debe incluir letras o números.";
 }
