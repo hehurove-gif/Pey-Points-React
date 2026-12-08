@@ -68,3 +68,9 @@ export function formatCountdown(secs) {
   const ss = String(s % 60).padStart(2, "0");
   return `${mm}:${ss}`;
 }
+
+// Puntos y otros conteos: 12500.5 -> "12,500.5"
+export function formatNumber(value) {
+  const n = Number(value);
+  return Number.isFinite(n) ? n.toLocaleString("es-MX", { maximumFractionDigits: 2 }) : "0";
+}

@@ -9,7 +9,7 @@ import {
   normalizeOrder,
   ordersToClients,
 } from "./normalize.js";
-import { calcSavings, formatPhone, groupThousands } from "./format.js";
+import { calcSavings, formatNumber, formatPhone, groupThousands } from "./format.js";
 
 test("órdenes: toma cliente_telefono del backend (antes la lista de clientes salía vacía)", () => {
   const o = normalizeOrder({
@@ -93,4 +93,9 @@ test("formato: ahorro 4.06%, teléfono con espacios, miles con comas", () => {
   assert.equal(formatPhone("7221234567"), "722 123 4567");
   assert.equal(groupThousands("1234567.5"), "1,234,567.5");
   assert.equal(groupThousands("100"), "100");
+});
+
+test("formatNumber separa miles y tolera valores inválidos", () => {
+  assert.equal(formatNumber(12500.5), "12,500.5");
+  assert.equal(formatNumber(undefined), "0");
 });

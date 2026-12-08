@@ -306,16 +306,21 @@ export function useCharge({ api, orders, productos, productosError, coupons, toa
   }, [api, orders, patch, toasts]);
 
   const reset = useCallback(() => {
+    const paid = sRef.current.phase === "success";
     const done = () =>
-      patch({
+      patch((p) => ({
+        // Cobro pagado: el siguiente es de otra persona. Si expiró, se conservan los datos.
+        ...(paid && { telefono: "", nombre: "", lookup: EMPTY_LOOKUP }),
+        ...(paid && p.customMode && { monto: "", concepto: "" }),
+        formError: "",
         phase: "form",
         activeOrder: null,
         endsAt: null,
         latePaymentWarning: "",
         exiting: false,
         coupon: { state: null, msg: "" },
-      });
-    if (sRef.current.phase === "success") {
+      }));
+    if (paid) {
       patch({ exiting: true }); // salida simultánea y más corta que la entrada
       setTimeout(done, 145);
     } else {

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useApp } from "../context/AppContext";
 import { PageHeader } from "../components/PageHeader";
 import { Alert, Avatar, Badge, InputBox, Stamps } from "../components/Ui";
-import { formatMXNShort, formatPhone, pluralWord } from "../utils/format";
+import { formatMXNShort, formatNumber, formatPhone, pluralWord } from "../utils/format";
 import { sanitizeCouponCode, sanitizePhone, validatePhone } from "../utils/input";
 import { normalizeExpediente, ordersToClients } from "../utils/normalize";
 
@@ -30,7 +30,7 @@ function Expediente({ c, onRedeem, busyCode }) {
         </div>
         <div className="card card-soft stat">
           <div className="lbl">Puntos</div>
-          <b>{c.puntos_saldo}</b>
+          <b>{formatNumber(c.puntos_saldo)}</b>
         </div>
         <div className="card card-soft stat">
           <div className="lbl">Gasto total</div>

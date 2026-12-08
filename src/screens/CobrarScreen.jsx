@@ -8,6 +8,7 @@ import {
 } from "../config/constants";
 import { useApp } from "../context/AppContext";
 import { useCountdown } from "../hooks/useCountdown";
+import { CopyButton } from "../components/CopyButton";
 import { Icons } from "../components/Icons";
 import { MoneyInput } from "../components/MoneyInput";
 import { ConnectionPill, PageHeader } from "../components/PageHeader";
@@ -17,6 +18,7 @@ import {
   formatCountdown,
   formatMXN,
   formatMXNShort,
+  formatNumber,
   formatPhone,
   formatTime,
   pluralWord,
@@ -49,7 +51,7 @@ function KnownClient({ lookup }) {
     const goal = c.visitas_meta || 5;
     const sub =
       modo === "POINTS"
-        ? `${c.puntos_saldo} puntos · Nivel ${c.nivel_vip || "Bronce"}`
+        ? `${formatNumber(c.puntos_saldo)} puntos · Nivel ${c.nivel_vip || "Bronce"}`
         : `${pluralWord(c.visitas, "visita", "visitas")} · ${formatMXN(c.gasto)} acumulado`;
     return (
       <div className="known-client">
@@ -357,6 +359,7 @@ function SuccessStage() {
                 <b>{cupon.descripcion}</b>
               </div>
               <span className="coupon-code">{cupon.codigo}</span>
+              <CopyButton text={cupon.codigo} />
             </div>
             {c.coupon.msg && <Alert kind={alertKind} role="status">{c.coupon.msg}</Alert>}
             {!done && c.coupon.state !== "redeemed" && (
