@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { createApi } from "../api/client";
-import { DEV_LOG_MAX } from "../config/constants";
+import { AUDIT_MAX, DEV_LOG_MAX } from "../config/constants";
 import { resolveApiBase, storeApiBase } from "../config/params";
 import { useAnnouncer } from "../hooks/useAnnouncer";
 import { useBackendInfo } from "../hooks/useBackendInfo";
@@ -31,6 +31,7 @@ export function AppProvider({ children }) {
   const [selectedRef, setSelectedRef] = useState(null);
   const [lastPayment, setLastPayment] = useState(null);
   const [reward, setReward] = useState(null);
+  const [auditEvents, setAuditEvents] = useState([]);
 
   const pushLog = useCallback((label, payload) => {
     const body = typeof payload === "string" ? payload : JSON.stringify(payload, null, 2);
@@ -76,6 +77,8 @@ export function AppProvider({ children }) {
         setReward({ codigo: cupon.codigo, cliente, telefono: data.telefono || "" });
       }
       setLastPayment(data);
+      const event = { id: `${data.num_ref}-${Date.now()}`, receivedAt: new Date().toISOString(), data, message: msg };
+      setAuditEvents((prev) => [event, ...prev].slice(0, AUDIT_MAX));
       const wasActive = charge.confirmPayment(data);
 
       announcer.announce(`Pago recibido de ${cliente} por ${formatMXN(monto)}`);
@@ -158,6 +161,7 @@ export function AppProvider({ children }) {
     announcer,
     dev: { open: devOpen, setOpen: setDevOpen, logs: devLogs, simulatePayment },
     lastPayment,
+    auditEvents,
     reward,
     closeReward: () => setReward(null),
     selectedOrder,

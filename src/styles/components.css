@@ -414,3 +414,11 @@
 .loyalty-balance { display: block; font-size: 34px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .goal-track { height: 12px; margin-top: 8px; border-radius: 99px; background: var(--plat); overflow: hidden; }
 .goal-fill { height: 100%; background: var(--brand); transform-origin: left; transition: transform 600ms var(--ease-out); }
+
+/* Auditoría: semáforo y visor JSON */
+.signal { display: flex; gap: 12px; align-items: flex-start; margin: 14px 0 8px; padding: 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--mist); }
+.signal-light { width: 18px; height: 18px; margin-top: 2px; border-radius: 50%; flex-shrink: 0; background: var(--muted); }
+.signal.ok .signal-light { background: var(--ok); box-shadow: 0 0 0 4px var(--ok-bg); }
+.signal.wait .signal-light { background: var(--wait); box-shadow: 0 0 0 4px var(--wait-bg); }
+.json-box { margin-top: 10px; max-height: 420px; overflow: auto; border-radius: 12px; font-size: 12.5px; overflow-wrap: anywhere; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+.json-box > div { padding: 8px; }

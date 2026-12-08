@@ -4,6 +4,7 @@ import { Sidebar, TabBar } from "./components/Nav";
 import { OrderModal } from "./components/OrderModal";
 import { RewardModal } from "./components/RewardModal";
 import { Toasts } from "./components/Toasts";
+import { AuditoriaScreen } from "./screens/AuditoriaScreen";
 import { ClientesScreen } from "./screens/ClientesScreen";
 import { CobrarScreen } from "./screens/CobrarScreen";
 import { LealtadScreen } from "./screens/LealtadScreen";
@@ -14,6 +15,7 @@ const SCREENS = {
   vivo: VivoScreen,
   clientes: ClientesScreen,
   lealtad: LealtadScreen,
+  auditoria: AuditoriaScreen,
 };
 
 function Shell() {

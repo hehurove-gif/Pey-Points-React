@@ -17,12 +17,14 @@ export const ORDERS_LIMIT = 100; // máximo que acepta GET /api/ordenes
 export const WS_RECONNECT_MS = 3500;
 export const WS_PING_MS = 25000;
 export const DEV_LOG_MAX = 25;
+export const AUDIT_MAX = 20;
 
 export const TABS = [
   { id: "cobrar", label: "Cobrar", mobileLabel: "Cobrar", icon: "cobrar" },
   { id: "vivo", label: "Pagos en vivo", mobileLabel: "En vivo", icon: "vivo" },
   { id: "clientes", label: "Clientes", mobileLabel: "Clientes", icon: "clientes" },
   { id: "lealtad", label: "Programa de lealtad", mobileLabel: "Lealtad", icon: "lealtad" },
+  { id: "auditoria", label: "Auditoría técnica", mobileLabel: "Auditoría", icon: "auditoria" },
 ];
 
 export const ORDER_FILTERS = [

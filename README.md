@@ -27,7 +27,7 @@ src/
 ├── hooks/         # useCharge (flujo de cobro), useOrders, useCoupons, useNegocio, WebSocket...
 ├── context/       # AppContext: estado compartido
 ├── components/    # Nav, Toasts, OrderModal, DevPanel, Ui, Icons, PageHeader
-├── screens/       # Cobrar, Pagos en vivo, Clientes, Lealtad
+├── screens/       # Cobrar, Pagos en vivo, Clientes, Lealtad, Auditoría
 ├── styles/        # variables, base, layout, components, flow, lists, overlays, utilities, responsive
 ├── App.jsx
 └── main.jsx
