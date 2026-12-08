@@ -140,6 +140,8 @@ export function useCharge({ api, orders, productos, productosError, coupons, toa
       const cur = sRef.current;
       const ao = cur.activeOrder;
       if (!ao || ao.num_ref !== payload.num_ref) return false;
+      // Ya confirmado: el listado de órdenes (sin beneficio ni cupón) no debe pisar lo que mandó el WS.
+      if (ao.paidAt && !payload.beneficio_otorgado) return true;
 
       const cupon = couponFromWs(payload.nuevo_cupon, payload.beneficio_otorgado);
       patch({
