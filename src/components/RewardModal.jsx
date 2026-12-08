@@ -9,6 +9,22 @@ export function RewardModal() {
   const { reward, closeReward, api } = useApp();
   const ref = useRef(null);
   const [detail, setDetail] = useState({ codigo: "", text: "" });
+  const [closing, setClosing] = useState(false);
+  const exitTimer = useRef(null);
+
+  // Si llega otra recompensa durante la salida, se cancela el cierre.
+  useEffect(() => {
+    setClosing(false);
+    return () => clearTimeout(exitTimer.current);
+  }, [reward]);
+
+  // Con teclado (detail 0) se cierra al instante; con clic o toque, con salida corta.
+  const dismiss = (e) => {
+    if (e.detail === 0) return ref.current.close();
+    setClosing(true);
+    exitTimer.current = setTimeout(() => ref.current?.close(), 150);
+    return undefined;
+  };
 
   useEffect(() => {
     const dialog = ref.current;
@@ -34,7 +50,7 @@ export function RewardModal() {
   if (!reward) return null;
 
   return (
-    <dialog ref={ref} className="reward-dialog" aria-labelledby="rewardTitle" onClose={closeReward}>
+    <dialog ref={ref} className={`reward-dialog${closing ? " closing" : ""}`} aria-labelledby="rewardTitle" onClose={closeReward}>
       <div className="success-check">{Icons.check}</div>
       <h2 id="rewardTitle">¡Recompensa liberada!</h2>
       <div className="hint">{reward.cliente}</div>
@@ -42,7 +58,7 @@ export function RewardModal() {
       <div className="coupon-code">{reward.codigo}</div>
       <div className="btn-row reward-actions">
         <CopyButton text={reward.codigo} />
-        <button type="button" className="btn b-brand btn-sm" onClick={() => ref.current.close()} autoFocus>
+        <button type="button" className="btn b-brand btn-sm" onClick={dismiss} autoFocus>
           Continuar
         </button>
       </div>

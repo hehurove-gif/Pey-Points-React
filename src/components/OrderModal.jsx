@@ -1,18 +1,37 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useApp } from "../context/AppContext";
 import { formatMXN, formatPhone } from "../utils/format";
 import { mapBackendState } from "../utils/normalize";
 import { Badge } from "./Ui";
 
+const EXIT_MS = 150;
+
 export function OrderModal() {
-  const { selectedOrder: o, closeOrder, api, orders, toasts } = useApp();
+  const { selectedOrder, closeOrder, api, orders, toasts } = useApp();
+  // Se conserva la última orden mientras dura la animación de salida.
+  const [last, setLast] = useState(selectedOrder);
+  if (selectedOrder && selectedOrder !== last) setLast(selectedOrder);
+  const o = selectedOrder || last;
+  const closing = !selectedOrder && Boolean(last);
 
   useEffect(() => {
-    if (!o) return undefined;
-    const onKey = (e) => e.key === "Escape" && closeOrder();
+    if (!closing) return undefined;
+    const timer = setTimeout(() => setLast(null), EXIT_MS);
+    return () => clearTimeout(timer);
+  }, [closing]);
+
+  // Con teclado se cierra al instante, sin animación.
+  const closeNow = () => {
+    setLast(null);
+    closeOrder();
+  };
+
+  useEffect(() => {
+    if (!selectedOrder) return undefined;
+    const onKey = (e) => e.key === "Escape" && closeNow();
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [o, closeOrder]);
+  }, [selectedOrder, closeOrder]);
 
   if (!o) return null;
   const st = mapBackendState(o.estado);
@@ -40,7 +59,8 @@ export function OrderModal() {
 
   return (
     <div
-      className="drawer-backdrop"
+      className={`drawer-backdrop${closing ? " closing" : ""}`}
+      inert={closing}
       role="dialog"
       aria-modal="true"
       aria-labelledby="modalTitle"
@@ -69,7 +89,7 @@ export function OrderModal() {
           {st.key === "PENDING" && (
             <button type="button" className="btn b-bad" onClick={expire}>Cancelar cobro</button>
           )}
-          <button type="button" className="btn b-neutral" onClick={closeOrder}>Cerrar</button>
+          <button type="button" className="btn b-neutral" onClick={(e) => (e.detail === 0 ? closeNow() : closeOrder())}>Cerrar</button>
         </div>
       </div>
     </div>

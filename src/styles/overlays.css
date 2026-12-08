@@ -123,6 +123,19 @@
   }
 }
 
+/* Salida: mismo recorrido que la entrada y más rápida */
+.drawer-backdrop.closing {
+  opacity: 0;
+  pointer-events: none;
+  transition-duration: 150ms;
+}
+
+.drawer-backdrop.closing .drawer-panel {
+  opacity: 0;
+  transform: scale(0.96);
+  transition-duration: 150ms;
+}
+
 .toast-ck svg {
   width: 18px;
   height: 18px;
@@ -147,9 +160,27 @@
   box-shadow: 0 20px 50px var(--shadow-color);
   transition: opacity 200ms var(--ease-out), transform 220ms var(--ease-out);
 }
-.reward-dialog::backdrop { background: var(--scrim); }
+.reward-dialog::backdrop { background-color: var(--scrim); transition: background-color 200ms var(--ease-out); }
 @starting-style {
   .reward-dialog[open] { opacity: 0; transform: scale(0.96); }
+  .reward-dialog[open]::backdrop { background-color: transparent; }
+}
+.reward-dialog.closing { opacity: 0; transform: scale(0.96); transition-duration: 150ms; }
+.reward-dialog.closing::backdrop { background-color: transparent; transition-duration: 150ms; }
+
+/* Celebración (momento poco frecuente): entrada escalonada y la palomita se revela */
+.reward-dialog > * {
+  transition: opacity 220ms var(--ease-out), transform 220ms var(--ease-out);
+}
+.reward-dialog > .success-check { transition-delay: 40ms; }
+.reward-dialog > h2, .reward-dialog > .hint { transition-delay: 100ms; }
+.reward-dialog > .reward-desc, .reward-dialog > .coupon-code { transition-delay: 160ms; }
+.reward-dialog > .reward-actions { transition-delay: 200ms; }
+.reward-dialog .success-check svg { transition: clip-path 280ms var(--ease-out) 120ms; clip-path: inset(0 0 0 0); }
+@starting-style {
+  .reward-dialog[open] > * { opacity: 0; transform: translateY(8px); }
+  .reward-dialog[open] > .success-check { transform: scale(0.9); }
+  .reward-dialog[open] .success-check svg { clip-path: inset(0 100% 0 0); }
 }
 .reward-desc { display: block; margin: 14px 0 6px; font-size: 18px; }
 .reward-actions { justify-content: center; margin-top: 18px; }
