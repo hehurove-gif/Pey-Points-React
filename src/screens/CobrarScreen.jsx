@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import {
   AMOUNT_DECIMALS,
   AMOUNT_INT_DIGITS,
@@ -23,6 +23,7 @@ import {
   formatTime,
   pluralWord,
 } from "../utils/format";
+import { validateConcept, validateName, validatePhone } from "../utils/input";
 
 function Steps({ children }) {
   return <div className="steps-list">{children}</div>;
@@ -87,6 +88,14 @@ function ChargeForm() {
   const phoneLen = c.telefono.length;
   const savings = c.amountValid ? calcSavings(c.amountNum) : 0;
   const nameLocked = c.lookup.client; // el backend ignora el nombre de un teléfono ya registrado
+
+  // El error de un campo aparece al salir de él, no mientras se escribe por primera vez.
+  const [touched, setTouched] = useState({});
+  const touch = (k) => () => setTouched((t) => ({ ...t, [k]: true }));
+  const phoneError =
+    phoneLen === PHONE_DIGITS || (touched.telefono && phoneLen > 0) ? validatePhone(c.telefono) : "";
+  const conceptError = touched.concepto ? validateConcept(c.concepto) : "";
+  const nameError = touched.nombre ? validateName(c.nombre) : "";
 
   return (
     <div className="grid-2">
@@ -155,24 +164,27 @@ function ChargeForm() {
             </div>
             <div>
               <label className="lbl" htmlFor="inpConcepto">Concepto</label>
-              <InputBox>
+              <InputBox invalid={!!conceptError}>
                 <input
                   id="inpConcepto"
                   type="text"
                   maxLength={MAX_CONCEPT_LEN}
                   placeholder="Ej. Café y pan"
                   value={c.concepto}
+                  aria-invalid={!!conceptError}
+                  onBlur={touch("concepto")}
                   onChange={(e) => c.setConcepto(e.target.value)}
                 />
                 <span className="hint">{c.concepto.length}/{MAX_CONCEPT_LEN}</span>
               </InputBox>
+              {conceptError && <div className="hint hint-bad">{conceptError}</div>}
             </div>
           </div>
         )}
 
         <div className="field">
           <label className="lbl" htmlFor="inpTelefono">Celular del cliente (10 dígitos)</label>
-          <InputBox invalid={phoneLen > 0 && phoneLen < PHONE_DIGITS}>
+          <InputBox invalid={!!phoneError}>
             <input
               id="inpTelefono"
               type="tel"
@@ -180,14 +192,17 @@ function ChargeForm() {
               autoComplete="tel"
               placeholder="722 123 4567"
               value={formatPhone(c.telefono)}
+              aria-invalid={!!phoneError}
+              onBlur={touch("telefono")}
               onChange={(e) => c.setTelefono(e.target.value)}
             />
             {phoneLen === PHONE_DIGITS ? (
-              <Badge cls="ok">10 dígitos</Badge>
+              <Badge cls={phoneError ? "bad" : "ok"}>{phoneError ? "Revisar" : "10 dígitos"}</Badge>
             ) : (
               <span className="hint">{phoneLen}/{PHONE_DIGITS}</span>
             )}
           </InputBox>
+          {phoneError && <div className="hint hint-bad">{phoneError}</div>}
         </div>
 
         <div>
@@ -197,16 +212,19 @@ function ChargeForm() {
         {c.lookup.notFound && (
           <div className="field">
             <label className="lbl" htmlFor="inpNombre">Nombre del cliente (opcional)</label>
-            <InputBox>
+            <InputBox invalid={!!nameError}>
               <input
                 id="inpNombre"
                 type="text"
                 autoComplete="off"
                 placeholder="Ej. Ana López"
                 value={c.nombre}
+                aria-invalid={!!nameError}
+                onBlur={touch("nombre")}
                 onChange={(e) => c.setNombre(e.target.value)}
               />
             </InputBox>
+            {nameError && <div className="hint hint-bad">{nameError}</div>}
           </div>
         )}
         {nameLocked && <div className="hint">El nombre de un cliente ya registrado no se modifica desde aquí.</div>}

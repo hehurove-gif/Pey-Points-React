@@ -9,6 +9,7 @@ import {
   sanitizePhone,
   validateAmount,
   validateConcept,
+  validateName,
   validatePhone,
 } from "../utils/input";
 import { couponFromWs, mapBackendState, normalizeExpediente } from "../utils/normalize";
@@ -67,7 +68,7 @@ export function useCharge({ api, orders, productos, productosError, coupons, toa
   const setMonto = useCallback((raw) => patch({ monto: sanitizeAmount(raw), formError: "" }), [patch]);
   const setConcepto = useCallback((raw) => patch({ concepto: sanitizeConcept(raw), formError: "" }), [patch]);
   const setTelefono = useCallback((raw) => patch({ telefono: sanitizePhone(raw), formError: "" }), [patch]);
-  const setNombre = useCallback((raw) => patch({ nombre: sanitizeName(raw) }), [patch]);
+  const setNombre = useCallback((raw) => patch({ nombre: sanitizeName(raw), formError: "" }), [patch]);
   const setCanal = useCallback((canal) => patch({ canal }), [patch]);
 
   // Producto inicial (65 si existe) o "Otro monto" si el catálogo no cargó.
@@ -210,7 +211,10 @@ export function useCharge({ api, orders, productos, productosError, coupons, toa
     const cur = sRef.current;
     if (cur.submitting) return;
     const error =
-      validateAmount(cur.monto) || validateConcept(cur.concepto) || validatePhone(cur.telefono);
+      validateAmount(cur.monto) ||
+      validateConcept(cur.concepto) ||
+      validatePhone(cur.telefono) ||
+      (cur.lookup.notFound ? validateName(cur.nombre) : "");
     if (error) {
       patch({ formError: error });
       return;
@@ -277,21 +281,28 @@ export function useCharge({ api, orders, productos, productosError, coupons, toa
     orders.load(true);
   }, [api, orders, markExpired, patch]);
 
+  // Evita que un doble clic mande dos veces cancelar o reenviar.
+  const inFlight = useRef(false);
+
   const cancel = useCallback(async () => {
     const ao = sRef.current.activeOrder;
-    if (!ao) return;
+    if (!ao || inFlight.current) return;
+    inFlight.current = true;
     try {
       await api.expirar(ao.num_ref);
       markExpired("Cobro cancelado en caja (estado Expirada).");
       orders.load(true);
     } catch (err) {
       toasts.show({ kind: "bad", title: "No se pudo cancelar", subtitle: err.message });
+    } finally {
+      inFlight.current = false;
     }
   }, [api, orders, markExpired, toasts]);
 
   const resend = useCallback(async () => {
     const ao = sRef.current.activeOrder;
-    if (!ao) return;
+    if (!ao || inFlight.current) return;
+    inFlight.current = true;
     try {
       const res = await api.reenviar(ao.num_ref);
       patch((p) => ({
@@ -304,6 +315,8 @@ export function useCharge({ api, orders, productos, productosError, coupons, toa
       orders.load(true);
     } catch (err) {
       toasts.show({ kind: "bad", title: "No se pudo reenviar", subtitle: err.message });
+    } finally {
+      inFlight.current = false;
     }
   }, [api, orders, patch, toasts]);
 

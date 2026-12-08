@@ -12,6 +12,7 @@ export function OrderModal() {
   const [last, setLast] = useState(selectedOrder);
   if (selectedOrder && selectedOrder !== last) setLast(selectedOrder);
   const o = selectedOrder || last;
+  const [busy, setBusy] = useState(false);
   const closing = !selectedOrder && Boolean(last);
 
   useEffect(() => {
@@ -37,6 +38,7 @@ export function OrderModal() {
   const st = mapBackendState(o.estado);
 
   const resend = async () => {
+    setBusy(true);
     try {
       await api.reenviar(o.num_ref);
       toasts.show({ kind: "ok", title: "Cobro reenviado", subtitle: o.num_ref });
@@ -44,9 +46,12 @@ export function OrderModal() {
       closeOrder();
     } catch (err) {
       toasts.show({ kind: "bad", title: "No se pudo reenviar", subtitle: err.message });
+    } finally {
+      setBusy(false);
     }
   };
   const expire = async () => {
+    setBusy(true);
     try {
       await api.expirar(o.num_ref);
       toasts.show({ kind: "wait", title: "Cobro cancelado", subtitle: o.num_ref });
@@ -54,6 +59,8 @@ export function OrderModal() {
       closeOrder();
     } catch (err) {
       toasts.show({ kind: "bad", title: "No se pudo cancelar", subtitle: err.message });
+    } finally {
+      setBusy(false);
     }
   };
 
@@ -84,10 +91,10 @@ export function OrderModal() {
         </div>
         <div className="btn-row">
           {st.key === "EXPIRED" && (
-            <button type="button" className="btn b-line" onClick={resend}>Reenviar</button>
+            <button type="button" className="btn b-line" disabled={busy} onClick={resend}>Reenviar</button>
           )}
           {st.key === "PENDING" && (
-            <button type="button" className="btn b-bad" onClick={expire}>Cancelar cobro</button>
+            <button type="button" className="btn b-bad" disabled={busy} onClick={expire}>Cancelar cobro</button>
           )}
           <button type="button" className="btn b-neutral" onClick={(e) => (e.detail === 0 ? closeNow() : closeOrder())}>Cerrar</button>
         </div>

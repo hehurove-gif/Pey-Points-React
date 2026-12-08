@@ -8,6 +8,7 @@ import { PageHeader } from "../components/PageHeader";
 import { Badge, InputBox } from "../components/Ui";
 import { netSavings, sessionSavings, signatureStatus } from "../utils/audit";
 import { formatMXN, formatTime } from "../utils/format";
+import { validateCommission } from "../utils/input";
 
 function Monitor() {
   const { auditEvents, backend } = useApp();
@@ -81,14 +82,17 @@ function Calculator() {
   const { auditEvents } = useApp();
   const [form, setForm] = useState({ ventas: "50000", comisionPct: "3.5", premios: "0" });
   const result = netSavings(form);
+  const commissionError = validateCommission(form.comisionPct);
+  const money = (n) => (commissionError ? "—" : formatMXN(n));
   const set = (k) => (v) => setForm((f) => ({ ...f, [k]: v }));
 
-  const field = (key, label, maxInt, decimals) => (
+  const field = (key, label, maxInt, decimals, error = "") => (
     <div className="field">
       <label className="lbl" htmlFor={`calc-${key}`}>{label}</label>
-      <InputBox>
+      <InputBox invalid={!!error}>
         <MoneyInput id={`calc-${key}`} value={form[key]} maxInt={maxInt} decimals={decimals} onChange={set(key)} />
       </InputBox>
+      {error && <div className="hint hint-bad">{error}</div>}
     </div>
   );
 
@@ -96,15 +100,15 @@ function Calculator() {
     <section className="card card-soft">
       <h2>Calculadora de ahorro neto</h2>
       {field("ventas", "Ventas mensuales cobradas con CoDi (MXN)", 9, 2)}
-      {field("comisionPct", "Comisión de la terminal bancaria (%, sin IVA)", 2, 2)}
+      {field("comisionPct", "Comisión de la terminal bancaria (%, sin IVA)", 2, 2, commissionError)}
       {field("premios", "Costo mensual de los premios (MXN)", 9, 2)}
       <div className="detail-grid">
-        <div>Comisión con terminal (+ IVA 16%): <b>{formatMXN(result.comision)}</b></div>
+        <div>Comisión con terminal (+ IVA 16%): <b>{money(result.comision)}</b></div>
         <div>Comisión con CoDi: <b>{formatMXN(0)}</b></div>
       </div>
       <div className="lbl">Ahorro neto al mes</div>
-      <div className={`amt${result.neto < 0 ? " hint-bad" : ""}`}>{formatMXN(result.neto)}</div>
-      <div className="hint mt-8">Al año: {formatMXN(result.anual)}. Estimación; la comisión real depende de cada banco.</div>
+      <div className={`amt${!commissionError && result.neto < 0 ? " hint-bad" : ""}`}>{money(result.neto)}</div>
+      <div className="hint mt-8">Al año: {money(result.anual)}. Estimación; la comisión real depende de cada banco.</div>
       <div className="save-banner mt-14">
         <span>Pagos recibidos en esta sesión</span>
         <span>Ahorro: {formatMXN(sessionSavings(auditEvents))}</span>

@@ -1,10 +1,10 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useApp } from "../context/AppContext";
 import { PageHeader } from "../components/PageHeader";
 import { LoyaltyCard } from "../components/LoyaltyCard";
 import { Alert, Badge, InputBox } from "../components/Ui";
 import { formatPhone, pluralWord } from "../utils/format";
-import { sanitizeCouponCode, sanitizePhone, validatePhone } from "../utils/input";
+import { sanitizeCouponCode, sanitizePhone, validateCouponCode, validatePhoneLength } from "../utils/input";
 import { normalizeExpediente, ordersToClients } from "../utils/normalize";
 
 function Expediente({ c, onRedeem, busyCode }) {
@@ -48,7 +48,7 @@ export function ClientesScreen() {
   const [busy, setBusy] = useState("");
 
   const search = async (tel) => {
-    const err = validatePhone(tel);
+    const err = validatePhoneLength(tel);
     if (err) {
       setError(err);
       setClient(null);
@@ -84,11 +84,16 @@ export function ClientesScreen() {
     };
   }, [api, shownPhone, paymentRef, connected]);
 
+  const redeeming = useRef(false);
   const redeemCode = async (codigo) => {
+    // Un doble clic mandaba dos canjes y el segundo tapaba el éxito con "ya fue canjeado".
+    if (redeeming.current) return undefined;
+    redeeming.current = true;
     setBusy(codigo);
     const res = await coupons.redeem(codigo);
     setStatus({ ok: res.ok, msg: res.message });
     setBusy("");
+    redeeming.current = false;
     if (res.ok && client) search(client.telefono);
     return res;
   };
@@ -116,7 +121,10 @@ export function ClientesScreen() {
                   inputMode="numeric"
                   placeholder="722 123 4567"
                   value={formatPhone(phone)}
-                  onChange={(e) => setPhone(sanitizePhone(e.target.value))}
+                  onChange={(e) => {
+                    setPhone(sanitizePhone(e.target.value));
+                    setError("");
+                  }}
                 />
               </InputBox>
               <button type="submit" className="btn b-brand btn-auto btn-min" disabled={loading}>
@@ -163,11 +171,12 @@ export function ClientesScreen() {
           <form
             onSubmit={(e) => {
               e.preventDefault();
-              if (!code.trim()) {
-                setStatus({ ok: false, msg: "Escribe el código del cupón." });
+              const invalid = validateCouponCode(code);
+              if (invalid) {
+                setStatus({ ok: false, msg: invalid });
                 return;
               }
-              redeemCode(code.trim());
+              redeemCode(code);
             }}
           >
             <label className="lbl" htmlFor="inpManualCoupon">Código del cupón</label>
@@ -180,10 +189,13 @@ export function ClientesScreen() {
                   autoComplete="off"
                   placeholder="Ej. WIN-1A2B3C4D"
                   value={code}
-                  onChange={(e) => setCode(sanitizeCouponCode(e.target.value))}
+                  onChange={(e) => {
+                    setCode(sanitizeCouponCode(e.target.value));
+                    setStatus(null);
+                  }}
                 />
               </InputBox>
-              <button type="submit" className="btn b-ok btn-auto btn-min">Canjear</button>
+              <button type="submit" className="btn b-ok btn-auto btn-min" disabled={!!busy}>Canjear</button>
             </div>
           </form>
 
