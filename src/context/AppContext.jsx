@@ -29,6 +29,8 @@ export function AppProvider({ children }) {
   const [devOpen, setDevOpen] = useState(false);
   const [devLogs, setDevLogs] = useState([]);
   const [selectedRef, setSelectedRef] = useState(null);
+  const [lastPayment, setLastPayment] = useState(null);
+  const [reward, setReward] = useState(null);
 
   const pushLog = useCallback((label, payload) => {
     const body = typeof payload === "string" ? payload : JSON.stringify(payload, null, 2);
@@ -69,7 +71,11 @@ export function AppProvider({ children }) {
         estado: data.estado || "REWARDED",
       });
       const cupon = couponFromWs(data.nuevo_cupon, data.beneficio_otorgado);
-      if (cupon) coupons.add({ ...cupon, cliente, telefono: data.telefono || "" });
+      if (cupon) {
+        coupons.add({ ...cupon, cliente, telefono: data.telefono || "" });
+        setReward({ codigo: cupon.codigo, cliente, telefono: data.telefono || "" });
+      }
+      setLastPayment(data);
       const wasActive = charge.confirmPayment(data);
 
       announcer.announce(`Pago recibido de ${cliente} por ${formatMXN(monto)}`);
@@ -151,6 +157,9 @@ export function AppProvider({ children }) {
     toasts,
     announcer,
     dev: { open: devOpen, setOpen: setDevOpen, logs: devLogs, simulatePayment },
+    lastPayment,
+    reward,
+    closeReward: () => setReward(null),
     selectedOrder,
     openOrder: setSelectedRef,
     closeOrder: () => setSelectedRef(null),

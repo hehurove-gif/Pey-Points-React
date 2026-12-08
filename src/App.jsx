@@ -2,6 +2,7 @@ import { AppProvider, useApp } from "./context/AppContext";
 import { DevPanel } from "./components/DevPanel";
 import { Sidebar, TabBar } from "./components/Nav";
 import { OrderModal } from "./components/OrderModal";
+import { RewardModal } from "./components/RewardModal";
 import { Toasts } from "./components/Toasts";
 import { ClientesScreen } from "./screens/ClientesScreen";
 import { CobrarScreen } from "./screens/CobrarScreen";
@@ -31,6 +32,7 @@ function Shell() {
       </div>
       <TabBar />
       <OrderModal />
+      <RewardModal />
     </>
   );
 }

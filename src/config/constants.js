@@ -15,6 +15,7 @@ export const MAX_PREMIO_LEN = 80;
 export const DEFAULT_EXPIRY_SECONDS = 360;
 export const ORDERS_LIMIT = 100; // máximo que acepta GET /api/ordenes
 export const WS_RECONNECT_MS = 3500;
+export const WS_PING_MS = 25000;
 export const DEV_LOG_MAX = 25;
 
 export const TABS = [

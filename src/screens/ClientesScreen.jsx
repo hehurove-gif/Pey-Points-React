@@ -1,50 +1,17 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useApp } from "../context/AppContext";
 import { PageHeader } from "../components/PageHeader";
-import { Alert, Avatar, Badge, InputBox, Stamps } from "../components/Ui";
-import { formatMXNShort, formatNumber, formatPhone, pluralWord } from "../utils/format";
+import { LoyaltyCard } from "../components/LoyaltyCard";
+import { Alert, Badge, InputBox } from "../components/Ui";
+import { formatPhone, pluralWord } from "../utils/format";
 import { sanitizeCouponCode, sanitizePhone, validatePhone } from "../utils/input";
 import { normalizeExpediente, ordersToClients } from "../utils/normalize";
 
 function Expediente({ c, onRedeem, busyCode }) {
-  const modo = c.modo;
-  const goal = c.visitas_meta || 5;
   const active = c.cupones.filter((x) => !x.canjeado);
   return (
-    <div className="client-detail">
-      <div className="row-between top">
-        <div className="row-gap top min0">
-          <Avatar name={c.nombre} phone={c.telefono} />
-          <div className="min0">
-            <b className="client-name">{c.nombre || formatPhone(c.telefono)}</b>
-            <div className="hint">{formatPhone(c.telefono)}</div>
-          </div>
-        </div>
-        <Badge cls="neu">{c.nivel_vip || "Estándar"}</Badge>
-      </div>
-
-      <div className="stat-grid">
-        <div className="card card-soft stat">
-          <div className="lbl">Visitas</div>
-          <b>{pluralWord(c.visitas, "visita", "visitas")}</b>
-        </div>
-        <div className="card card-soft stat">
-          <div className="lbl">Puntos</div>
-          <b>{formatNumber(c.puntos_saldo)}</b>
-        </div>
-        <div className="card card-soft stat">
-          <div className="lbl">Gasto total</div>
-          <b>{formatMXNShort(c.gasto)}</b>
-        </div>
-      </div>
-
-      {(modo === "VISITS" || !modo) && (
-        <div>
-          <div className="lbl">Progreso de visitas</div>
-          <Stamps current={c.visitas % goal} goal={goal} />
-        </div>
-      )}
-
+    <>
+      <LoyaltyCard client={c} />
       {active.length > 0 && (
         <div className="mt-14">
           <div className="lbl">Cupones activos</div>
@@ -66,12 +33,12 @@ function Expediente({ c, onRedeem, busyCode }) {
           ))}
         </div>
       )}
-    </div>
+    </>
   );
 }
 
 export function ClientesScreen() {
-  const { api, orders, coupons } = useApp();
+  const { api, orders, coupons, lastPayment, connected } = useApp();
   const [phone, setPhone] = useState("");
   const [client, setClient] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -98,6 +65,24 @@ export function ClientesScreen() {
       setLoading(false);
     }
   };
+
+  // Refresco silencioso: pago confirmado de este cliente, o reconexión del WebSocket.
+  const shownPhone = client?.telefono;
+  const paymentRef = lastPayment?.telefono === shownPhone ? lastPayment?.num_ref : null;
+  useEffect(() => {
+    if (!shownPhone || !connected) return undefined;
+    let cancelled = false;
+    api
+      .cliente(shownPhone)
+      .then((c) => {
+        // Si entretanto se buscó a otra persona, no se pisa.
+        if (!cancelled) setClient((prev) => (prev?.telefono === shownPhone ? normalizeExpediente(c) : prev));
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [api, shownPhone, paymentRef, connected]);
 
   const redeemCode = async (codigo) => {
     setBusy(codigo);

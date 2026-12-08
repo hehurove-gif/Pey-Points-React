@@ -132,3 +132,24 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+
+/* Modal de recompensa liberada (<dialog> nativo: foco atrapado y Escape) */
+.reward-dialog {
+  margin: auto;
+  width: min(420px, calc(100% - 32px));
+  max-height: 88dvh;
+  padding: 24px;
+  text-align: center;
+  color: var(--ink);
+  background: var(--card);
+  border: 2px dashed var(--brand);
+  border-radius: 16px;
+  box-shadow: 0 20px 50px var(--shadow-color);
+  transition: opacity 200ms var(--ease-out), transform 220ms var(--ease-out);
+}
+.reward-dialog::backdrop { background: var(--scrim); }
+@starting-style {
+  .reward-dialog[open] { opacity: 0; transform: scale(0.96); }
+}
+.reward-desc { display: block; margin: 14px 0 6px; font-size: 18px; }
+.reward-actions { justify-content: center; margin-top: 18px; }
