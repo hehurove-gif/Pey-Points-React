@@ -19,6 +19,7 @@ export function DevPanel() {
         <b>Modo desarrollador (el backend permite simulación)</b>
         <span className="badge wait">ALLOW_DEV_SIMULATION</span>
       </div>
+      {import.meta.env.DEV && (
       <div className="row-gap wrap end">
         <div className="grow">
           <label className="lbl" htmlFor="devApiInput">URL del API</label>
@@ -47,6 +48,7 @@ export function DevPanel() {
           Aplicar URL
         </button>
       </div>
+      )}
       {urlError && <div className="hint hint-bad" role="alert">{urlError}</div>}
       {pending.length > 0 && (
         <div>
