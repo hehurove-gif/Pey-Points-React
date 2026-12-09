@@ -26,7 +26,13 @@ export function useApp() {
 // Reúne el estado compartido que en el HTML original vivía en el objeto global `state`.
 export function AppProvider({ children }) {
   const [apiBase, setApiBase] = useState(resolveApiBase);
-  const [tab, setTab] = useState("cobrar");
+  // Solo cambia lo que se ve: sin login en el servidor, el rol no protege nada (ver docs/ROLES.md).
+  const [role, setRoleState] = useState(() => (window.location.hash === "#cliente" ? "cliente" : "admin"));
+  const [tab, setTab] = useState(() => (window.location.hash === "#cliente" ? "tarjeta" : "cobrar"));
+  const setRole = useCallback((r) => {
+    setRoleState(r);
+    setTab(r === "cliente" ? "tarjeta" : "cobrar");
+  }, []);
   const [devOpen, setDevOpen] = useState(false);
   const [devLogs, setDevLogs] = useState([]);
   const [selectedRef, setSelectedRef] = useState(null);
@@ -157,6 +163,8 @@ export function AppProvider({ children }) {
     changeApiBase,
     tab,
     setTab,
+    role,
+    setRole,
     connected,
     backend,
     productos,

@@ -8,6 +8,7 @@ import { AuditoriaScreen } from "./screens/AuditoriaScreen";
 import { ClientesScreen } from "./screens/ClientesScreen";
 import { CobrarScreen } from "./screens/CobrarScreen";
 import { LealtadScreen } from "./screens/LealtadScreen";
+import { MiTarjetaScreen } from "./screens/MiTarjetaScreen";
 import { VivoScreen } from "./screens/VivoScreen";
 
 const SCREENS = {
@@ -16,11 +17,12 @@ const SCREENS = {
   clientes: ClientesScreen,
   lealtad: LealtadScreen,
   auditoria: AuditoriaScreen,
+  tarjeta: MiTarjetaScreen,
 };
 
 function Shell() {
-  const { tab, toasts, announcer } = useApp();
-  const Screen = SCREENS[tab] || CobrarScreen;
+  const { tab, toasts, announcer, role } = useApp();
+  const Screen = SCREENS[tab] || (role === "cliente" ? MiTarjetaScreen : CobrarScreen);
   return (
     <>
       <Toasts toasts={toasts.toasts} remove={toasts.remove} />
@@ -29,12 +31,12 @@ function Shell() {
         <Sidebar />
         <main>
           <Screen key={tab} />
-          <DevPanel />
+          {role === "admin" && <DevPanel />}
         </main>
       </div>
       <TabBar />
-      <OrderModal />
-      <RewardModal />
+      {role === "admin" && <OrderModal />}
+      {role === "admin" && <RewardModal />}
     </>
   );
 }

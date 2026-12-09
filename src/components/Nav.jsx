@@ -1,9 +1,10 @@
-import { TABS } from "../config/constants";
+import { CLIENT_TABS, ROLES, TABS } from "../config/constants";
 import { useApp } from "../context/AppContext";
 import { Icons } from "./Icons";
 
 export function Sidebar() {
-  const { tab, setTab, backend, dev } = useApp();
+  const { tab, setTab, backend, dev, role, setRole } = useApp();
+  const tabs = role === "cliente" ? CLIENT_TABS : TABS;
   return (
     <aside aria-label="Navegación principal">
       <div className="logo">
@@ -11,7 +12,7 @@ export function Sidebar() {
         <span>PeyPoints</span>
       </div>
       <nav>
-        {TABS.map((t) => (
+        {tabs.map((t) => (
           <button
             key={t.id}
             type="button"
@@ -24,7 +25,13 @@ export function Sidebar() {
           </button>
         ))}
       </nav>
-      {backend.devAllowed && (
+      <div className="dev-footer">
+        <label className="lbl" htmlFor="roleSel">Vista</label>
+        <select id="roleSel" className="role-select" value={role} onChange={(e) => setRole(e.target.value)}>
+          {Object.entries(ROLES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+        </select>
+      </div>
+      {role === "admin" && backend.devAllowed && (
         <div className="dev-footer">
           <button
             type="button"
@@ -42,10 +49,11 @@ export function Sidebar() {
 }
 
 export function TabBar() {
-  const { tab, setTab } = useApp();
+  const { tab, setTab, role } = useApp();
+  const tabs = role === "cliente" ? CLIENT_TABS : TABS;
   return (
     <nav className="tabbar" aria-label="Navegación móvil">
-      {TABS.map((t) => (
+      {tabs.map((t) => (
         <button key={t.id} type="button" className={tab === t.id ? "on" : ""} onClick={() => setTab(t.id)}>
           {Icons[t.icon]}
           <span>{t.mobileLabel}</span>

@@ -27,6 +27,11 @@ export const TABS = [
   { id: "auditoria", label: "Auditoría técnica", mobileLabel: "Auditoría", icon: "auditoria" },
 ];
 
+export const CLIENT_TABS = [
+  { id: "tarjeta", label: "Mi tarjeta", mobileLabel: "Mi tarjeta", icon: "clientes" },
+];
+export const ROLES = { admin: "Administrador", cliente: "Cliente" };
+
 export const ORDER_FILTERS = [
   { key: "ALL", label: "Todas" },
   { key: "PENDING", label: "Pendientes" },
