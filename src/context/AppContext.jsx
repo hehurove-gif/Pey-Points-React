@@ -12,6 +12,7 @@ import { useProductos } from "../hooks/useProductos";
 import { useTableroSocket } from "../hooks/useTableroSocket";
 import { useToasts } from "../hooks/useToasts";
 import { formatMXN } from "../utils/format";
+import { paymentWarning, redact } from "../utils/integrity";
 import { couponFromWs, normalizeOrder } from "../utils/normalize";
 
 const AppContext = createContext(null);
@@ -32,9 +33,11 @@ export function AppProvider({ children }) {
   const [lastPayment, setLastPayment] = useState(null);
   const [reward, setReward] = useState(null);
   const [auditEvents, setAuditEvents] = useState([]);
+  const [warnings, setWarnings] = useState({}); // num_ref -> motivo para revisar el pago
+  const confirmedTx = useRef(new Map());
 
   const pushLog = useCallback((label, payload) => {
-    const body = typeof payload === "string" ? payload : JSON.stringify(payload, null, 2);
+    const body = typeof payload === "string" ? payload : JSON.stringify(redact(payload), null, 2);
     const entry = `[${new Date().toLocaleTimeString("es-MX")}] ${label}\n${body}`;
     setDevLogs((prev) => [entry, ...prev].slice(0, DEV_LOG_MAX));
   }, []);
@@ -71,8 +74,12 @@ export function AppProvider({ children }) {
         ...normalizeOrder(data),
         estado: data.estado || "REWARDED",
       });
+      const warning = paymentWarning(data, confirmedTx.current.get(data.num_ref));
+      if (data.pey_transaction_id) confirmedTx.current.set(data.num_ref, data.pey_transaction_id);
+      if (warning) setWarnings((prev) => ({ ...prev, [data.num_ref]: warning }));
+
       const cupon = couponFromWs(data.nuevo_cupon, data.beneficio_otorgado);
-      if (cupon) {
+      if (cupon && !warning) {
         coupons.add({ ...cupon, cliente, telefono: data.telefono || "" });
         setReward({ codigo: cupon.codigo, cliente, telefono: data.telefono || "" });
       }
@@ -81,10 +88,10 @@ export function AppProvider({ children }) {
       setAuditEvents((prev) => [event, ...prev].slice(0, AUDIT_MAX));
       const wasActive = charge.confirmPayment(data);
 
-      announcer.announce(`Pago recibido de ${cliente} por ${formatMXN(monto)}`);
+      announcer.announce(warning || `Pago recibido de ${cliente} por ${formatMXN(monto)}`);
       toasts.show({
-        kind: "ok",
-        title: "Pago recibido",
+        kind: warning ? "bad" : "ok",
+        title: warning ? "Revisa este pago" : "Pago recibido",
         subtitle: `${cliente} · ${formatMXN(monto)}`,
         actionLabel: "Ver",
         onAction: () => {
@@ -98,7 +105,7 @@ export function AppProvider({ children }) {
       });
     } else if (tipo === "COBRO_EXPIRADO" || tipo === "QR_EXPIRED" || data.estado === "EXPIRED") {
       if (charge.activeOrder && data.num_ref === charge.activeOrder.num_ref) {
-        charge.markExpired("El cobro expiró en CoDi. Puedes reenviarlo sin duplicar el cargo.");
+        charge.markExpired("El cobro expiró en CoDi. Antes de reenviarlo, confirma que el cliente no haya pagado.");
       }
       orders.load(true);
     }
@@ -162,6 +169,7 @@ export function AppProvider({ children }) {
     dev: { open: devOpen, setOpen: setDevOpen, logs: devLogs, simulatePayment },
     lastPayment,
     auditEvents,
+    warnings,
     reward,
     closeReward: () => setReward(null),
     selectedOrder,

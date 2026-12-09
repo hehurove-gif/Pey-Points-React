@@ -8,6 +8,7 @@ import { PageHeader } from "../components/PageHeader";
 import { Badge, InputBox } from "../components/Ui";
 import { netSavings, sessionSavings, signatureStatus } from "../utils/audit";
 import { formatMXN, formatTime } from "../utils/format";
+import { redact } from "../utils/integrity";
 import { validateCommission } from "../utils/input";
 
 function Monitor() {
@@ -28,6 +29,7 @@ function Monitor() {
     );
   }
   const status = signatureStatus(current.data, peyMode);
+  const safeMessage = redact(current.message);
 
   return (
     <section className="card">
@@ -62,13 +64,13 @@ function Monitor() {
           <button type="button" className="btn b-neutral btn-sm" onClick={() => setExpanded((v) => !v)}>
             {expanded ? "Contraer" : "Expandir"}
           </button>
-          <CopyButton text={JSON.stringify(current.message, null, 2)} />
+          <CopyButton text={JSON.stringify(safeMessage, null, 2)} />
         </span>
       </div>
       <div className="json-box">
         <JsonView
           key={`${current.id}-${expanded}`}
-          data={current.message}
+          data={safeMessage}
           shouldExpandNode={expanded ? allExpanded : collapseAllNested}
           style={darkStyles}
           clickToExpandNode

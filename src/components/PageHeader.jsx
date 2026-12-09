@@ -1,22 +1,24 @@
 import { useApp } from "../context/AppContext";
+import { connectionLabel } from "../utils/integrity";
 
 // Estado de conexión: WebSocket (en vivo) + API/base de datos (/health).
-export function ConnectionPill({ liveLabel = "Conectado a CoDi", waitLabel = "Reconectando CoDi…" }) {
+export function ConnectionPill() {
   const { connected, backend } = useApp();
   const h = backend.health;
+  const link = connectionLabel(connected, h.pey_mode);
   const apiDown = h.status === "down";
   const dbText = apiDown
     ? "Servidor no disponible"
     : h.status === "ok"
-      ? `API y base de datos OK${h.db_backend ? ` (${h.db_backend})` : ""}`
+      ? "Servidor en línea"
       : "Verificando servidor…";
   return (
     <span className="pill-group">
       <span className="pill">
-        <i className={`dot${connected ? "" : " wait"}`} />
-        {connected ? liveLabel : waitLabel}
+        <i className={`dot${link.ok ? "" : " wait"}`} />
+        {link.text}
       </span>
-      <span className="pill" title={h.pey_mode ? `Modo Pey: ${h.pey_mode}` : undefined}>
+      <span className="pill">
         <i className={`dot${h.status === "ok" ? "" : " wait"}`} />
         {dbText}
       </span>

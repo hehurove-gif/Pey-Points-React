@@ -23,6 +23,7 @@ import {
   formatTime,
   pluralWord,
 } from "../utils/format";
+import { isSimulatedCharge } from "../utils/integrity";
 import { validateConcept, validateName, validatePhone } from "../utils/input";
 
 function Steps({ children }) {
@@ -264,7 +265,7 @@ function ChargeForm() {
         <Steps>
           <Step n="1" title="Cobro enviado" muted />
           <Step n="2" title="Esperando aprobación en su banco (hasta 6 min)" muted />
-          <Step n="3" title="Pago recibido por webhook firmado" muted />
+          <Step n="3" title="Pago confirmado por el servidor" muted />
           <Step n="4" title="Beneficio aplicado al cliente" muted />
         </Steps>
       </section>
@@ -299,6 +300,10 @@ function WaitingStage() {
           <span>0% de comisión con CoDi</span>
           <span>Ahorras {formatMXN(ord.ahorro_comision_mxn)}</span>
         </div>
+
+        {isSimulatedCharge(ord.pey_transaction_id, backend.health.pey_mode) && (
+          <Alert kind="bad" role="alert">Este cobro no llegó a Pey: el servidor lo simuló. Revisa su API key.</Alert>
+        )}
 
         {ord.canal === "QR" && !expired && <QRBox data={ord.qrData} />}
 
@@ -341,9 +346,10 @@ function WaitingStage() {
 }
 
 function SuccessStage() {
-  const { charge: c } = useApp();
+  const { charge: c, warnings } = useApp();
   const ord = c.activeOrder;
-  const cupon = ord.cupon;
+  const warning = warnings[ord.num_ref];
+  const cupon = warning ? null : ord.cupon;
   const done = c.coupon.state === "redeemed" || c.coupon.state === "saved";
   const alertKind = c.coupon.state === "redeemed" ? "ok" : c.coupon.state === "error" ? "bad" : "wait";
 
@@ -352,10 +358,10 @@ function SuccessStage() {
       <section className="card choreo-in center">
         {c.latePaymentWarning && <Alert kind="wait" role="alert">{c.latePaymentWarning}</Alert>}
 
-        <div className="success-check">{Icons.check}</div>
+        {warning ? <Alert kind="bad" role="alert">{warning}</Alert> : <div className="success-check">{Icons.check}</div>}
         <div className="success-amount">
           <div className="amt">{formatMXNShort(ord.monto_mxn)} <small>MXN</small></div>
-          <div className="mt-8"><Badge cls="ok">Aprobada</Badge></div>
+          <div className="mt-8"><Badge cls={warning ? "bad" : "ok"}>{warning ? "Revisar" : "Aprobada"}</Badge></div>
         </div>
 
         <div className="success-meta mt-12">

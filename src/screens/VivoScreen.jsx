@@ -19,7 +19,7 @@ function Total({ value, ready, ...props }) {
 }
 
 export function VivoScreen() {
-  const { orders, connected, openOrder, setTab } = useApp();
+  const { orders, connected, openOrder, setTab, warnings } = useApp();
   const [filter, setFilter] = useState("ALL");
   const listRef = useRef(null);
 
@@ -86,7 +86,7 @@ export function VivoScreen() {
               </div>
               <div className="order-right">
                 <strong>{formatMXN(o.monto_mxn)}</strong>
-                <Badge cls={st.cls}>{st.label}</Badge>
+                <Badge cls={warnings[o.num_ref] ? "bad" : st.cls}>{warnings[o.num_ref] ? "Revisar" : st.label}</Badge>
               </div>
             </button>
           );

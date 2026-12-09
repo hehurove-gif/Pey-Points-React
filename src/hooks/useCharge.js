@@ -37,7 +37,7 @@ const INITIAL = {
 };
 
 const LATE_WARNING =
-  "El banco confirmó este pago después de haber expirado el cobro. Revisa el movimiento; el sistema evita premios duplicados.";
+  "El banco confirmó este pago después de haber expirado el cobro. Revisa en tu banco que no se haya cobrado dos veces.";
 
 // Flujo completo de "Cobrar": formulario -> espera real -> éxito / expirado.
 export function useCharge({ api, orders, productos, productosError, coupons, toasts, announce }) {
@@ -239,6 +239,7 @@ export function useCharge({ api, orders, productos, productosError, coupons, toa
         endsAt: Date.now() + DEFAULT_EXPIRY_SECONDS * 1000,
         activeOrder: {
           num_ref: order.num_ref,
+          pey_transaction_id: order.pey_transaction_id || "",
           estado: order.estado || "PENDING",
           canal: order.canal || cur.canal,
           qrData: order.qr_data || null,

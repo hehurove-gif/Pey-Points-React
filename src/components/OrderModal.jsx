@@ -1,13 +1,14 @@
+import { FocusTrap } from "focus-trap-react";
 import { useEffect, useState } from "react";
 import { useApp } from "../context/AppContext";
 import { formatMXN, formatPhone } from "../utils/format";
 import { mapBackendState } from "../utils/normalize";
-import { Badge } from "./Ui";
+import { Alert, Badge } from "./Ui";
 
 const EXIT_MS = 150;
 
 export function OrderModal() {
-  const { selectedOrder, closeOrder, api, orders, toasts } = useApp();
+  const { selectedOrder, closeOrder, api, orders, toasts, warnings } = useApp();
   // Se conserva la última orden mientras dura la animación de salida.
   const [last, setLast] = useState(selectedOrder);
   if (selectedOrder && selectedOrder !== last) setLast(selectedOrder);
@@ -65,7 +66,10 @@ export function OrderModal() {
   };
 
   return (
+    // Mantiene el foco dentro del panel y lo devuelve al cerrar. Escape y el fondo ya se manejan aparte.
+    <FocusTrap active={!closing} focusTrapOptions={{ escapeDeactivates: false, allowOutsideClick: true, fallbackFocus: ".drawer-backdrop" }}>
     <div
+      tabIndex={-1}
       className={`drawer-backdrop${closing ? " closing" : ""}`}
       inert={closing}
       role="dialog"
@@ -81,6 +85,7 @@ export function OrderModal() {
           </div>
           <Badge cls={st.cls}>{st.label}</Badge>
         </div>
+        {warnings[o.num_ref] && <Alert kind="bad" role="alert">{warnings[o.num_ref]}</Alert>}
         <div className="detail-grid">
           <div><b>Cliente:</b> {o.cliente_nombre || "—"}</div>
           <div><b>Teléfono:</b> {o.telefono ? formatPhone(o.telefono) : "—"}</div>
@@ -100,5 +105,6 @@ export function OrderModal() {
         </div>
       </div>
     </div>
+    </FocusTrap>
   );
 }
