@@ -1,7 +1,7 @@
 # Pey Points React
 
 Front en React de [peypoints-backend](https://github.com/Ander8aq/peypoints-backend), migrado desde
-`app/static/dev_console.html` (un solo HTML de 687 líneas). El backend no se modifica.
+`app/static/dev_console.html` (un solo HTML de 687 líneas). El backend se mantiene sin cambios.
 
 ## Uso
 
