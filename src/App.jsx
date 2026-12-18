@@ -35,6 +35,12 @@ function Shell() {
         </main>
       </div>
       <TabBar />
+      <footer className="app-credit">
+        Developed by{" "}
+        <a href="https://hetor.dev" target="_blank" rel="noopener noreferrer">
+          Hetor
+        </a>
+      </footer>
       {role === "admin" && <OrderModal />}
       {role === "admin" && <RewardModal />}
     </>
